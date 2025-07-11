@@ -37,10 +37,16 @@
                     למוסד MVP: admin / admin123
                 </small>
                 <hr>
-                <a href="{{ url_for('tenant_login') }}" class="btn btn-outline-primary btn-sm">
-                    <i class="fas fa-user me-1"></i>
-                    כניסת דייר
-                </a>
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('contractor_register') }}" class="btn btn-outline-success btn-sm">
+                        <i class="fas fa-user-plus me-1"></i>
+                        הרשמה לקבלנים
+                    </a>
+                    <a href="{{ url_for('index') }}" class="btn btn-outline-secondary btn-sm">
+                        <i class="fas fa-home me-1"></i>
+                        חזור לדף הבית
+                    </a>
+                </div>
             </div>
         </div>
     </div>

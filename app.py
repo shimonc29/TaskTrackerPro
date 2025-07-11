@@ -119,8 +119,24 @@ def save_construction_phases(contractor_id, phases):
 
 @app.route('/')
 def index():
-    """Main page - redirect to tenant login"""
-    return redirect(url_for('tenant_login'))
+    """Main page - check if direct tenant access or show options"""
+    tenant_id = request.args.get('tenant_id')
+    if tenant_id:
+        # Direct tenant access via link
+        try:
+            tenant_id = int(tenant_id)
+            project = get_project_by_tenant_id(tenant_id)
+            if project:
+                session['tenant_id'] = tenant_id
+                session['project_id'] = project['id']
+                session['user_type'] = 'tenant'
+                return redirect(url_for('tenant_dashboard'))
+            else:
+                flash('מספר דייר לא נמצא', 'error')
+        except ValueError:
+            flash('מספר דייר לא תקין', 'error')
+    
+    return render_template('index.html')
 
 @app.route('/tenant/login', methods=['GET', 'POST'])
 def tenant_login():
@@ -191,6 +207,48 @@ def tenant_contact():
             flash('נא להזין תוכן הודעה', 'error')
     
     return render_template('tenant_contact.html', user=project)
+
+@app.route('/contractor/register', methods=['GET', 'POST'])
+def contractor_register():
+    """Contractor registration page"""
+    if request.method == 'POST':
+        username = request.form.get('username')
+        password = request.form.get('password')
+        email = request.form.get('email')
+        company_name = request.form.get('company_name')
+        phone = request.form.get('phone')
+        
+        # Check if username already exists
+        if get_contractor_by_username(username):
+            flash('שם המשתמש כבר קיים במערכת', 'error')
+            return render_template('contractor_register.html')
+        
+        # Check if email already exists
+        data = load_data()
+        for contractor in data['contractors']:
+            if contractor['email'] == email:
+                flash('כתובת האימייל כבר קיימת במערכת', 'error')
+                return render_template('contractor_register.html')
+        
+        # Create new contractor
+        new_contractor = {
+            'id': str(len(data['contractors']) + 1),
+            'username': username,
+            'password': password,
+            'company_name': company_name,
+            'email': email,
+            'phone': phone,
+            'max_projects': 5,  # Basic plan
+            'custom_phases': []
+        }
+        
+        data['contractors'].append(new_contractor)
+        save_data(data)
+        
+        flash('נרשמת בהצלחה! כעת תוכל להתחבר למערכת', 'success')
+        return redirect(url_for('admin_login'))
+    
+    return render_template('contractor_register.html')
 
 @app.route('/admin/login', methods=['GET', 'POST'])
 def admin_login():
@@ -362,10 +420,11 @@ def add_project():
                 flash('הגעת למספר הפרויקטים המקסימלי במנוי שלך', 'error')
                 return render_template('admin_add_project.html', contractor=contractor)
             
+            tenant_id = get_next_tenant_id()
             new_project = {
                 'id': len(data['projects']) + 1,
                 'contractor_id': contractor_id,
-                'tenant_id': get_next_tenant_id(),
+                'tenant_id': tenant_id,
                 'name': client_name,
                 'email': client_email,
                 'phone': client_phone,
@@ -379,7 +438,17 @@ def add_project():
             
             data['projects'].append(new_project)
             save_data(data)
-            flash(f'פרויקט חדש נוסף בהצלחה! מספר דייר: {new_project["tenant_id"]}', 'success')
+            
+            # Create access link for client
+            base_url = request.url_root
+            client_link = f"{base_url}?tenant_id={tenant_id}"
+            
+            success_message = f'פרויקט חדש נוסף בהצלחה!<br>'
+            success_message += f'מספר דייר: {tenant_id}<br>'
+            success_message += f'קישור ללקוח: <a href="{client_link}" target="_blank" class="btn btn-sm btn-primary">לחץ כאן לפתיחה</a><br>'
+            success_message += f'<small class="text-muted">שלח את הקישור הזה ללקוח: {client_link}</small>'
+            
+            flash(success_message, 'success')
             return redirect(url_for('admin_dashboard'))
         else:
             flash('אנא מלא את כל השדות הנדרשים', 'error')
