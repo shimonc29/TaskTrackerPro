@@ -80,6 +80,7 @@
                                 <th>כתובת</th>
                                 <th>שלב נוכחי</th>
                                 <th>פניות ממתינות</th>
+                                <th>מסמכים</th>
                                 <th>מסירה משוערת</th>
                                 <th>פעולות</th>
                             </tr>
@@ -100,6 +101,9 @@
                                     {% else %}
                                         <span class="badge bg-success">0</span>
                                     {% endif %}
+                                </td>
+                                <td>
+                                    <span class="badge bg-info">{{ user.documents_count|default(0) }}</span>
                                 </td>
                                 <td>{{ user.estimated_completion }}</td>
                                 <td>

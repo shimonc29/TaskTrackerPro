@@ -101,10 +101,15 @@ class Project(db.Model):
     
     # יחסים
     messages = db.relationship('Message', backref='project', lazy=True, cascade='all, delete-orphan')
+    documents = db.relationship('Document', backref='project', lazy=True, cascade='all, delete-orphan')
     
     def get_pending_messages_count(self):
         """ספירת הודעות ממתינות"""
         return Message.query.filter_by(project_id=self.id, reply=None).count()
+    
+    def get_documents_count(self):
+        """ספירת מסמכים"""
+        return Document.query.filter_by(project_id=self.id).count()
 
 class Message(db.Model):
     """הודעות בין דיירים לקבלנים"""
@@ -133,6 +138,47 @@ class Message(db.Model):
         if self.replied_at:
             return self.replied_at.strftime("%d/%m/%Y %H:%M")
         return None
+
+class Document(db.Model):
+    """מסמכים שמורים עבור פרויקט"""
+    __tablename__ = 'documents'
+    
+    id = db.Column(db.Integer, primary_key=True)
+    project_id = db.Column(db.String(36), db.ForeignKey('projects.id'), nullable=False)
+    
+    # פרטי המסמך
+    filename = db.Column(db.String(255), nullable=False)
+    original_filename = db.Column(db.String(255), nullable=False)
+    file_path = db.Column(db.String(500), nullable=False)
+    file_size = db.Column(db.Integer, nullable=False)
+    file_type = db.Column(db.String(50), nullable=False)
+    
+    # קטגוריה
+    category = db.Column(db.String(100), nullable=False)  # חוזה, הצעת מחיר, אישור, תוכנית, אחר
+    description = db.Column(db.Text)
+    
+    # מי העלה
+    uploaded_by = db.Column(db.String(50), nullable=False)  # contractor או client
+    
+    # תאריכים
+    uploaded_at = db.Column(db.DateTime, default=datetime.utcnow)
+    
+    def format_upload_date(self):
+        """פורמט תאריך העלאה"""
+        return self.uploaded_at.strftime("%d/%m/%Y %H:%M")
+    
+    def format_file_size(self):
+        """פורמט גודל קובץ"""
+        if self.file_size < 1024:
+            return f"{self.file_size} B"
+        elif self.file_size < 1024 * 1024:
+            return f"{self.file_size // 1024} KB"
+        else:
+            return f"{self.file_size // (1024 * 1024)} MB"
+    
+    def get_file_extension(self):
+        """קבלת סיומת הקובץ"""
+        return self.original_filename.rsplit('.', 1)[1].lower() if '.' in self.original_filename else ''
 
 class SystemSettings(db.Model):
     """הגדרות מערכת כלליות"""

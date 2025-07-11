@@ -9,6 +9,16 @@
       "phone": "050-1234567",
       "max_projects": 100,
       "custom_phases": []
+    },
+    {
+      "id": "2",
+      "username": "shimon",
+      "password": "1234",
+      "company_name": "שמעון",
+      "email": "shimonc29@gmail.com",
+      "phone": "0525666500",
+      "max_projects": 5,
+      "custom_phases": []
     }
   ],
   "projects": [

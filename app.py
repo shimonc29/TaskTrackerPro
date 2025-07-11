@@ -1,7 +1,9 @@
 import os
 import json
+import uuid
 from datetime import datetime
-from flask import Flask, render_template, request, redirect, url_for, session, flash
+from flask import Flask, render_template, request, redirect, url_for, session, flash, send_file
+from werkzeug.utils import secure_filename
 import logging
 
 # Configure logging
@@ -12,6 +14,18 @@ app.secret_key = os.environ.get("SESSION_SECRET", "dev-secret-key-for-mvp")
 
 # Data file path
 DATA_FILE = 'data.json'
+
+# Upload configuration
+UPLOAD_FOLDER = 'static/uploads'
+ALLOWED_EXTENSIONS = {'pdf', 'doc', 'docx', 'jpg', 'jpeg', 'png', 'gif', 'txt', 'xlsx', 'xls', 'ppt', 'pptx'}
+MAX_FILE_SIZE = 16 * 1024 * 1024  # 16MB
+
+app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
+app.config['MAX_CONTENT_LENGTH'] = MAX_FILE_SIZE
+
+def allowed_file(filename):
+    """Check if file extension is allowed"""
+    return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
 
 def load_data():
     """Load data from JSON file"""
@@ -278,9 +292,11 @@ def admin_dashboard():
     contractor_id = session.get('contractor_id')
     projects = get_contractor_projects(contractor_id)
     
-    # Count pending messages
+    # Count pending messages and documents
+    data = load_data()
     for project in projects:
         project['pending_messages'] = len([msg for msg in project['messages'] if msg.get('reply') is None])
+        project['documents_count'] = len([doc for doc in data.get('documents', []) if doc.get('tenant_id') == project.get('tenant_id')])
     
     return render_template('admin_dashboard.html', users=projects)
 
@@ -454,6 +470,136 @@ def add_project():
             flash('אנא מלא את כל השדות הנדרשים', 'error')
     
     return render_template('admin_add_project.html', contractor=contractor)
+
+@app.route('/upload_document/<int:tenant_id>', methods=['GET', 'POST'])
+def upload_document(tenant_id):
+    """Upload document for project"""
+    project = get_project_by_tenant_id(tenant_id)
+    if not project:
+        flash('פרויקט לא נמצא', 'error')
+        return redirect(url_for('index'))
+    
+    if request.method == 'POST':
+        # Check if file was uploaded
+        if 'file' not in request.files:
+            flash('לא נבחר קובץ', 'error')
+            return redirect(request.url)
+        
+        file = request.files['file']
+        if file.filename == '':
+            flash('לא נבחר קובץ', 'error')
+            return redirect(request.url)
+        
+        if file and allowed_file(file.filename):
+            # Create unique filename
+            filename = secure_filename(file.filename)
+            unique_filename = f"{uuid.uuid4().hex}_{filename}"
+            
+            # Create project folder if not exists
+            project_folder = os.path.join(app.config['UPLOAD_FOLDER'], str(tenant_id))
+            os.makedirs(project_folder, exist_ok=True)
+            
+            file_path = os.path.join(project_folder, unique_filename)
+            file.save(file_path)
+            
+            # Get file info
+            file_size = os.path.getsize(file_path)
+            file_type = filename.rsplit('.', 1)[1].lower() if '.' in filename else ''
+            
+            # Save document info to JSON
+            data = load_data()
+            if 'documents' not in data:
+                data['documents'] = []
+            
+            document = {
+                'id': len(data['documents']) + 1,
+                'project_id': project['id'],
+                'tenant_id': tenant_id,
+                'filename': unique_filename,
+                'original_filename': filename,
+                'file_path': file_path,
+                'file_size': file_size,
+                'file_type': file_type,
+                'category': request.form.get('category', 'אחר'),
+                'description': request.form.get('description', ''),
+                'uploaded_by': 'contractor' if session.get('user_type') == 'admin' else 'client',
+                'uploaded_at': datetime.now().isoformat()
+            }
+            
+            data['documents'].append(document)
+            save_data(data)
+            
+            flash('מסמך הועלה בהצלחה', 'success')
+            return redirect(url_for('project_documents', tenant_id=tenant_id))
+        else:
+            flash('סוג קובץ לא נתמך', 'error')
+    
+    return render_template('upload_document.html', project=project, tenant_id=tenant_id)
+
+@app.route('/project_documents/<int:tenant_id>')
+def project_documents(tenant_id):
+    """View documents for project"""
+    project = get_project_by_tenant_id(tenant_id)
+    if not project:
+        flash('פרויקט לא נמצא', 'error')
+        return redirect(url_for('index'))
+    
+    data = load_data()
+    documents = [doc for doc in data.get('documents', []) if doc.get('tenant_id') == tenant_id]
+    
+    # Sort by upload date, newest first
+    documents.sort(key=lambda x: x.get('uploaded_at', ''), reverse=True)
+    
+    return render_template('project_documents.html', project=project, documents=documents, tenant_id=tenant_id)
+
+@app.route('/download_document/<int:document_id>')
+def download_document(document_id):
+    """Download document"""
+    data = load_data()
+    document = next((doc for doc in data.get('documents', []) if doc.get('id') == document_id), None)
+    
+    if not document:
+        flash('מסמך לא נמצא', 'error')
+        return redirect(url_for('index'))
+    
+    file_path = document['file_path']
+    if not os.path.exists(file_path):
+        flash('קובץ לא קיים', 'error')
+        return redirect(url_for('project_documents', tenant_id=document['tenant_id']))
+    
+    return send_file(file_path, as_attachment=True, download_name=document['original_filename'])
+
+@app.route('/delete_document/<int:document_id>')
+def delete_document(document_id):
+    """Delete document"""
+    data = load_data()
+    document = next((doc for doc in data.get('documents', []) if doc.get('id') == document_id), None)
+    
+    if not document:
+        flash('מסמך לא נמצא', 'error')
+        return redirect(url_for('index'))
+    
+    # Check permissions
+    if session.get('user_type') == 'admin':
+        # Admin can delete any document
+        pass
+    elif session.get('user_type') == 'tenant' and session.get('tenant_id') == document['tenant_id']:
+        # Tenant can only delete their own documents
+        pass
+    else:
+        flash('אין לך הרשאה למחוק מסמך זה', 'error')
+        return redirect(url_for('project_documents', tenant_id=document['tenant_id']))
+    
+    # Delete file
+    if os.path.exists(document['file_path']):
+        os.remove(document['file_path'])
+    
+    # Remove from data
+    data['documents'] = [doc for doc in data['documents'] if doc.get('id') != document_id]
+    save_data(data)
+    
+    flash('מסמך נמחק בהצלחה', 'success')
+    return redirect(url_for('project_documents', tenant_id=document['tenant_id']))
 
 @app.route('/logout')
 def logout():

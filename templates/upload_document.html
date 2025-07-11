@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block title %}העלאת מסמך - {{ project.name }}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8 mx-auto">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">
+                    <i class="fas fa-upload me-2"></i>
+                    העלאת מסמך - {{ project.name }}
+                </h4>
+            </div>
+            <div class="card-body">
+                <form method="POST" enctype="multipart/form-data">
+                    <div class="mb-3">
+                        <label for="file" class="form-label">בחר קובץ להעלאה *</label>
+                        <input type="file" class="form-control" id="file" name="file" required>
+                        <div class="form-text">
+                            קבצים מותרים: PDF, Word, Excel, PowerPoint, תמונות, טקסט
+                            <br>גודל מקסימלי: 16MB
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="category" class="form-label">קטגוריה *</label>
+                        <select class="form-select" id="category" name="category" required>
+                            <option value="">בחר קטגוריה...</option>
+                            <option value="חוזה">חוזה</option>
+                            <option value="הצעת מחיר">הצעת מחיר</option>
+                            <option value="אישור">אישור</option>
+                            <option value="תוכנית">תוכנית</option>
+                            <option value="תמונה">תמונה</option>
+                            <option value="אחר">אחר</option>
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="description" class="form-label">תיאור</label>
+                        <textarea class="form-control" id="description" name="description" rows="3" placeholder="תיאור קצר של המסמך (אופציונלי)"></textarea>
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-upload me-2"></i>
+                            העלה מסמך
+                        </button>
+                        <a href="{{ url_for('project_documents', tenant_id=tenant_id) }}" class="btn btn-outline-secondary">
+                            <i class="fas fa-arrow-right me-2"></i>
+                            חזור לרשימת מסמכים
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

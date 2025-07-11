@@ -20,6 +20,7 @@ Preferred communication style: Simple, everyday language.
 - **Session Management**: Flask sessions with secret key configuration
 - **Authentication**: Simple role-based system (tenant/admin)
 - **Data Storage**: JSON file-based persistence (data.json)
+- **File Storage**: Local file system with organized folder structure
 - **Logging**: Python logging module for debugging
 
 ## Key Components
@@ -40,6 +41,8 @@ Preferred communication style: Simple, everyday language.
 - **Message System**: Tenant inquiries with admin responses
 - **Status Updates**: Real-time project status management
 - **Dashboard Analytics**: Summary statistics for administrators
+- **Document Management**: File upload/download system for project documents
+- **Multi-format Support**: PDF, Word, Excel, PowerPoint, images, and text files
 
 ## Data Flow
 
@@ -57,6 +60,12 @@ Preferred communication style: Simple, everyday language.
    - Tenants submit messages through contact form
    - Messages stored with timestamps and status
    - Contractors view and respond to their project messages only
+
+4. **Document Management**:
+   - Files uploaded to organized folder structure (static/uploads/tenant_id/)
+   - Document metadata stored in JSON with file references
+   - Category-based organization (contracts, quotes, approvals, plans, etc.)
+   - Download and deletion permissions based on user roles
 
 ## External Dependencies
 
@@ -98,3 +107,19 @@ Preferred communication style: Simple, everyday language.
 5. **Flat File Structure**: Minimal complexity for easy deployment and maintenance
 
 The system is designed as an MVP with focus on core functionality rather than scalability, making it suitable for small-scale construction project management.
+
+## Recent Changes (July 2025)
+
+### Document Management System Added
+- **File Upload/Download**: Support for multiple file formats (PDF, Word, Excel, PowerPoint, images, text)
+- **Category Organization**: Documents categorized as contracts, quotes, approvals, plans, or other
+- **Permission System**: Role-based access control for file operations
+- **Storage Structure**: Organized folder hierarchy by tenant/project ID
+- **UI Integration**: Document access from both tenant and contractor dashboards
+- **File Management**: Secure filename handling and size limitations (16MB max)
+
+### Navigation Improvements
+- **Homepage Enhancement**: Clear entry points for contractors and clients
+- **Registration System**: Streamlined contractor registration process
+- **Document Access**: Quick access buttons in project dashboards
+- **Dashboard Statistics**: Document count display alongside message counts

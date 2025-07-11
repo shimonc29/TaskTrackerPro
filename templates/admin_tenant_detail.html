@@ -31,6 +31,20 @@
                         <p>{{ user.email }}</p>
                     </div>
                 </div>
+                <div class="row mt-3">
+                    <div class="col-12">
+                        <div class="d-flex gap-2">
+                            <a href="{{ url_for('project_documents', tenant_id=user.tenant_id) }}" class="btn btn-success">
+                                <i class="fas fa-folder me-2"></i>
+                                מסמכים
+                            </a>
+                            <a href="{{ url_for('update_status', tenant_id=user.tenant_id) }}" class="btn btn-warning">
+                                <i class="fas fa-edit me-2"></i>
+                                עדכון סטטוס
+                            </a>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
