@@ -67,8 +67,8 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 
     // Auto-save form data to localStorage
-    const forms = document.querySelectorAll('form[data-auto-save]');
-    forms.forEach(form => {
+    const autoSaveForms = document.querySelectorAll('form[data-auto-save]');
+    autoSaveForms.forEach(form => {
         const inputs = form.querySelectorAll('input, textarea, select');
         
         // Load saved data
@@ -135,8 +135,8 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     // Loading state management
-    const forms = document.querySelectorAll('form');
-    forms.forEach(form => {
+    const submitForms = document.querySelectorAll('form');
+    submitForms.forEach(form => {
         form.addEventListener('submit', function() {
             const submitBtn = this.querySelector('button[type="submit"]');
             if (submitBtn) {
@@ -228,8 +228,8 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     // Responsive table wrapper
-    const tables = document.querySelectorAll('table');
-    tables.forEach(table => {
+    const responsiveTables = document.querySelectorAll('table');
+    responsiveTables.forEach(table => {
         if (!table.parentElement.classList.contains('table-responsive')) {
             const wrapper = document.createElement('div');
             wrapper.className = 'table-responsive';
