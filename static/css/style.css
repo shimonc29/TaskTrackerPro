@@ -1,16 +1,25 @@
-/* Hebrew RTL Support */
+/* Hebrew RTL Support & Premium Typography */
+@import url('https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700&display=swap');
+
 body {
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    font-family: 'Heebo', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
     direction: rtl;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    line-height: 1.6;
+    color: #2c3e50;
 }
 
-/* Progress Timeline Styling */
+/* Premium Progress Timeline Styling */
 .progress-container {
     display: flex;
     align-items: center;
-    margin: 20px 0;
+    margin: 30px 0;
     overflow-x: auto;
-    padding: 10px 0;
+    padding: 20px 0;
+    background: rgba(255, 255, 255, 0.5);
+    border-radius: 20px;
+    backdrop-filter: blur(10px);
 }
 
 .progress-step {
@@ -18,113 +27,244 @@ body {
     flex-direction: column;
     align-items: center;
     position: relative;
-    min-width: 120px;
+    min-width: 140px;
     text-align: center;
+    transition: all 0.3s ease;
+}
+
+.progress-step:hover {
+    transform: scale(1.05);
 }
 
 .progress-step-number {
-    width: 40px;
-    height: 40px;
+    width: 60px;
+    height: 60px;
     border-radius: 50%;
-    background-color: #e9ecef;
+    background: linear-gradient(135deg, #e9ecef 0%, #f8f9fa 100%);
     color: #6c757d;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-weight: bold;
-    margin-bottom: 10px;
-    border: 3px solid #e9ecef;
+    font-weight: 700;
+    font-size: 1.2rem;
+    margin-bottom: 15px;
+    border: 4px solid #e9ecef;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
 }
 
 .progress-step.completed .progress-step-number {
-    background-color: #28a745;
+    background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
     color: white;
-    border-color: #28a745;
+    border-color: #11998e;
+    box-shadow: 0 10px 30px rgba(17, 153, 142, 0.3);
 }
 
 .progress-step.current .progress-step-number {
-    background-color: #007bff;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
     color: white;
-    border-color: #007bff;
-    animation: pulse 2s infinite;
+    border-color: #667eea;
+    animation: pulseGlow 2s infinite;
+    box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
 }
 
 .progress-step-label {
-    font-size: 12px;
-    font-weight: 500;
+    font-size: 14px;
+    font-weight: 600;
     color: #6c757d;
-    max-width: 100px;
-    line-height: 1.2;
+    max-width: 120px;
+    line-height: 1.3;
+    text-align: center;
 }
 
 .progress-step.completed .progress-step-label {
-    color: #28a745;
-    font-weight: 600;
+    color: #11998e;
+    font-weight: 700;
 }
 
 .progress-step.current .progress-step-label {
-    color: #007bff;
-    font-weight: 600;
+    color: #667eea;
+    font-weight: 700;
 }
 
 .progress-line {
-    height: 3px;
-    background-color: #e9ecef;
+    height: 4px;
+    background: linear-gradient(90deg, #e9ecef 0%, #f8f9fa 100%);
     flex: 1;
-    margin: 0 10px;
-    margin-top: -15px;
+    margin: 0 15px;
+    margin-top: -30px;
+    border-radius: 2px;
+    transition: all 0.3s ease;
 }
 
 .progress-line.completed {
-    background-color: #28a745;
+    background: linear-gradient(90deg, #11998e 0%, #38ef7d 100%);
+    box-shadow: 0 2px 10px rgba(17, 153, 142, 0.2);
 }
 
-/* Message Styling */
+/* Premium Message Styling */
 .message-item {
     transition: all 0.3s ease;
     border-right: 4px solid transparent;
+    border-radius: 15px;
+    background: rgba(255, 255, 255, 0.7);
+    backdrop-filter: blur(5px);
+    margin-bottom: 1rem;
+    padding: 1.5rem;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
 }
 
 .message-item:hover {
-    background-color: #f8f9fa;
-    border-right-color: #007bff;
+    background: rgba(255, 255, 255, 0.9);
+    border-right-color: #667eea;
+    transform: translateX(-5px);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
 }
 
 .reply-content {
-    border-right: 3px solid #28a745;
+    border-right: 4px solid #11998e;
+    background: linear-gradient(135deg, rgba(17, 153, 142, 0.1) 0%, rgba(56, 239, 125, 0.1) 100%);
+    border-radius: 10px;
+    padding: 1rem;
+    margin-top: 1rem;
 }
 
-/* Custom Card Styling */
+/* Premium Card Styling */
 .card {
     border: none;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-    transition: transform 0.2s ease;
+    border-radius: 20px;
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    overflow: hidden;
 }
 
 .card:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+    transform: translateY(-8px);
+    box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
 }
 
-/* Button Styling */
+.card-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+    border: none;
+    padding: 1.5rem;
+    border-radius: 20px 20px 0 0 !important;
+    position: relative;
+    overflow: hidden;
+}
+
+.card-header::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(45deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 100%);
+    pointer-events: none;
+}
+
+.card-body {
+    padding: 2rem;
+}
+
+/* Premium Button Styling */
 .btn {
-    border-radius: 6px;
-    font-weight: 500;
+    border-radius: 50px;
+    font-weight: 600;
+    padding: 0.75rem 2rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    border: none;
+    position: relative;
+    overflow: hidden;
+}
+
+.btn::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+    transition: left 0.5s;
+}
+
+.btn:hover::before {
+    left: 100%;
 }
 
 .btn-primary {
-    background-color: #007bff;
-    border-color: #007bff;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
 }
 
 .btn-primary:hover {
-    background-color: #0056b3;
-    border-color: #0056b3;
+    background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+    color: white;
 }
 
-/* Navbar Styling */
+.btn-success {
+    background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+    color: white;
+}
+
+.btn-success:hover {
+    background: linear-gradient(135deg, #38ef7d 0%, #11998e 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(17, 153, 142, 0.4);
+    color: white;
+}
+
+.btn-dark {
+    background: linear-gradient(135deg, #2c3e50 0%, #3498db 100%);
+    color: white;
+}
+
+.btn-dark:hover {
+    background: linear-gradient(135deg, #3498db 0%, #2c3e50 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(44, 62, 80, 0.4);
+    color: white;
+}
+
+/* Premium Navbar Styling */
+.navbar {
+    background: rgba(255, 255, 255, 0.95) !important;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+    padding: 1rem 0;
+}
+
 .navbar-brand {
-    font-weight: 600;
+    font-weight: 700;
+    font-size: 1.5rem;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.navbar-nav .nav-link {
+    font-weight: 500;
+    color: #2c3e50 !important;
+    margin: 0 0.5rem;
+    padding: 0.5rem 1rem !important;
+    border-radius: 25px;
+    transition: all 0.3s ease;
+}
+
+.navbar-nav .nav-link:hover {
+    background: rgba(102, 126, 234, 0.1);
+    color: #667eea !important;
+    transform: translateY(-2px);
 }
 
 /* Alert Styling */
@@ -144,17 +284,52 @@ body {
     font-weight: 600;
 }
 
-/* Animation */
-@keyframes pulse {
+/* Premium Animations */
+@keyframes pulseGlow {
     0% {
         transform: scale(1);
+        box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
     }
     50% {
         transform: scale(1.05);
+        box-shadow: 0 15px 40px rgba(102, 126, 234, 0.6);
     }
     100% {
         transform: scale(1);
+        box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
     }
+}
+
+@keyframes slideInUp {
+    from {
+        transform: translateY(30px);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+@keyframes fadeInScale {
+    from {
+        transform: scale(0.8);
+        opacity: 0;
+    }
+    to {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+/* Add entrance animations */
+.card {
+    animation: slideInUp 0.6s ease-out;
+}
+
+.progress-step {
+    animation: fadeInScale 0.5s ease-out;
+    animation-fill-mode: both;
 }
 
 /* Responsive Design */
@@ -177,21 +352,123 @@ body {
     }
 }
 
-/* Footer Styling */
+/* Premium Footer Styling */
 footer {
     margin-top: auto;
+    background: rgba(255, 255, 255, 0.9);
+    backdrop-filter: blur(10px);
+    border-top: 1px solid rgba(255, 255, 255, 0.2);
+    box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.1);
 }
 
-/* Form Styling */
+/* Container styling for better content spacing */
+.container {
+    max-width: 1200px;
+}
+
+/* Premium Alert Styling */
+.alert {
+    border: none;
+    border-radius: 15px;
+    padding: 1rem 1.5rem;
+    font-weight: 500;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    backdrop-filter: blur(5px);
+}
+
+.alert-success {
+    background: linear-gradient(135deg, rgba(17, 153, 142, 0.1) 0%, rgba(56, 239, 125, 0.1) 100%);
+    border-left: 4px solid #11998e;
+    color: #0d5d56;
+}
+
+.alert-danger {
+    background: linear-gradient(135deg, rgba(240, 147, 251, 0.1) 0%, rgba(245, 87, 108, 0.1) 100%);
+    border-left: 4px solid #f093fb;
+    color: #8b1538;
+}
+
+.alert-info {
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+    border-left: 4px solid #667eea;
+    color: #4c63d2;
+}
+
+/* Premium Table Styling */
+.table {
+    background: rgba(255, 255, 255, 0.9);
+    backdrop-filter: blur(10px);
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+}
+
+.table th {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 1rem;
+}
+
+.table td {
+    padding: 1rem;
+    vertical-align: middle;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.table tbody tr:hover {
+    background: rgba(102, 126, 234, 0.05);
+    transform: scale(1.01);
+    transition: all 0.3s ease;
+}
+
+/* Premium Form Styling */
+.form-control {
+    border-radius: 15px;
+    border: 2px solid #e9ecef;
+    padding: 0.75rem 1.25rem;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    background: rgba(255, 255, 255, 0.9);
+    backdrop-filter: blur(5px);
+}
+
 .form-control:focus {
-    border-color: #007bff;
-    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+    border-color: #667eea;
+    box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+    background: rgba(255, 255, 255, 1);
+    transform: translateY(-2px);
 }
 
-/* Badge Styling */
+.form-label {
+    font-weight: 600;
+    color: #2c3e50;
+    margin-bottom: 0.75rem;
+}
+
+/* Premium Badge Styling */
 .badge {
     font-size: 0.85em;
-    padding: 0.4em 0.8em;
+    padding: 0.5em 1em;
+    border-radius: 50px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+.badge.bg-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+}
+
+.badge.bg-success {
+    background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%) !important;
+}
+
+.badge.bg-warning {
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%) !important;
 }
 
 /* Loading Animation */
@@ -219,4 +496,94 @@ footer {
 
 .bg-dark {
     background-color: #343a40 !important;
+}
+
+/* Additional Premium Enhancements */
+.card-footer {
+    background: rgba(248, 249, 250, 0.8);
+    border-top: 1px solid rgba(0, 0, 0, 0.05);
+    backdrop-filter: blur(10px);
+}
+
+/* Statistics Cards Special Styling */
+.card.text-center {
+    background: rgba(255, 255, 255, 0.9);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    transition: all 0.3s ease;
+}
+
+.card.text-center:hover {
+    transform: translateY(-5px) scale(1.02);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+}
+
+.card.text-center.bg-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+    color: white;
+}
+
+.card.text-center.bg-warning {
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%) !important;
+    color: white;
+}
+
+.card.text-center.bg-success {
+    background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%) !important;
+    color: white;
+}
+
+.card.text-center.bg-info {
+    background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%) !important;
+    color: white;
+}
+
+/* Icon enhancements */
+.fa-2x {
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.1));
+}
+
+/* Form improvements */
+.form-text {
+    color: #6c757d;
+    font-weight: 500;
+}
+
+/* Select styling */
+.form-select {
+    border-radius: 15px;
+    border: 2px solid #e9ecef;
+    padding: 0.75rem 1.25rem;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    background: rgba(255, 255, 255, 0.9);
+    backdrop-filter: blur(5px);
+}
+
+.form-select:focus {
+    border-color: #667eea;
+    box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+    background: rgba(255, 255, 255, 1);
+}
+
+/* Responsive improvements */
+@media (max-width: 768px) {
+    .card-body {
+        padding: 1.5rem;
+    }
+    
+    .btn {
+        padding: 0.6rem 1.5rem;
+        font-size: 0.9rem;
+    }
+    
+    .progress-container {
+        padding: 15px;
+    }
+    
+    .progress-step-number {
+        width: 50px;
+        height: 50px;
+        font-size: 1rem;
+    }
 }
