@@ -1,6 +1,6 @@
 # Overview
 
-This is a Flask-based tenant management system for construction projects in Hebrew. It provides a dual-interface platform where tenants can track their construction progress and submit inquiries, while administrators (contractors) can manage tenant information, update project statuses, and respond to messages.
+This is a Flask-based tenant management system for construction projects in Hebrew. It provides a dual-interface platform where tenants can track their construction progress and submit inquiries, while contractors can manage their projects, update project statuses, and respond to messages. The system now supports multiple contractors managing their own clients and projects.
 
 ## User Preferences
 
@@ -30,9 +30,10 @@ Preferred communication style: Simple, everyday language.
 - **Session Handling**: Role-based access control (tenant/admin)
 
 ### 2. Data Models
-- **User Structure**: ID, name, email, phone, project address, status, estimated completion
+- **Contractor Structure**: ID, username, password, company name, email, phone, subscription plan, max projects
+- **Project Structure**: ID, contractor ID, tenant ID, project name, client name, email, phone, address, status, completion date
 - **Message System**: Date, content, reply, status tracking
-- **Construction Phases**: Predefined Hebrew phases from project start to delivery
+- **Construction Phases**: Customizable Hebrew phases per contractor, with default phases available
 
 ### 3. Core Features
 - **Progress Tracking**: Visual timeline of construction phases
@@ -44,18 +45,18 @@ Preferred communication style: Simple, everyday language.
 
 1. **User Authentication**:
    - Tenants authenticate with numeric ID
-   - Admins authenticate with username/password
-   - Session data stored for access control
+   - Contractors authenticate with username/password
+   - Session data stored for access control with contractor isolation
 
 2. **Data Persistence**:
    - All data stored in JSON format (data.json)
    - Load/save operations for each request
-   - No database transactions or complex queries
+   - Multi-contractor support with data isolation
 
 3. **Message Flow**:
    - Tenants submit messages through contact form
    - Messages stored with timestamps and status
-   - Admins view and respond to pending messages
+   - Contractors view and respond to their project messages only
 
 ## External Dependencies
 

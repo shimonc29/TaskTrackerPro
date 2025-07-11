@@ -1,0 +1,204 @@
+{% extends "base.html" %}
+
+{% block title %}ניהול שלבי בניה - מנהל{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="card mb-4">
+            <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+                <h4 class="mb-0">
+                    <i class="fas fa-tasks me-2"></i>
+                    ניהול שלבי הבניה
+                </h4>
+                <a href="{{ url_for('admin_dashboard') }}" class="btn btn-light btn-sm">
+                    <i class="fas fa-arrow-right me-1"></i>
+                    חזור לדשבורד
+                </a>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-8">
+                        <h5><i class="fas fa-list me-2"></i>שלבי הבניה הנוכחיים</h5>
+                        <div class="phases-container">
+                            {% for phase in phases %}
+                            <div class="phase-item d-flex justify-content-between align-items-center mb-3 p-3 border rounded">
+                                <div class="phase-info">
+                                    <span class="phase-number badge bg-primary me-2">{{ loop.index }}</span>
+                                    <span class="phase-name">{{ phase }}</span>
+                                </div>
+                                <div class="phase-actions">
+                                    <form method="POST" style="display: inline;">
+                                        <input type="hidden" name="action" value="remove_phase">
+                                        <input type="hidden" name="phase_index" value="{{ loop.index0 }}">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" 
+                                                onclick="return confirm('האם אתה בטוח שברצונך למחוק את השלב?')">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-4">
+                        <div class="card">
+                            <div class="card-header bg-success text-white">
+                                <h6 class="mb-0">
+                                    <i class="fas fa-plus me-2"></i>
+                                    הוסף שלב חדש
+                                </h6>
+                            </div>
+                            <div class="card-body">
+                                <form method="POST">
+                                    <input type="hidden" name="action" value="add_phase">
+                                    <div class="mb-3">
+                                        <label for="new_phase" class="form-label">שם השלב</label>
+                                        <input type="text" class="form-control" id="new_phase" name="new_phase" 
+                                               placeholder="לדוגמה: התקנת חשמל" required>
+                                    </div>
+                                    <button type="submit" class="btn btn-success w-100">
+                                        <i class="fas fa-plus me-2"></i>
+                                        הוסף שלב
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0">
+                    <i class="fas fa-sort me-2"></i>
+                    סדר מחדש את השלבים
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <input type="hidden" name="action" value="reorder_phases">
+                    <div class="sortable-phases">
+                        {% for phase in phases %}
+                        <div class="sortable-phase-item mb-2 p-2 border rounded">
+                            <input type="hidden" name="phases" value="{{ phase }}">
+                            <i class="fas fa-grip-vertical me-2 text-muted"></i>
+                            <span>{{ loop.index }}. {{ phase }}</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <button type="submit" class="btn btn-info mt-3">
+                        <i class="fas fa-save me-2"></i>
+                        שמור סדר חדש
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-warning text-white">
+                <h5 class="mb-0">
+                    <i class="fas fa-undo me-2"></i>
+                    פעולות מערכת
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle me-2"></i>
+                    <strong>הערה:</strong> שינויים בשלבים יחולו על כל הפרויקטים החדשים. פרויקטים קיימים לא יושפעו.
+                </div>
+                
+                <form method="POST" class="mb-3">
+                    <input type="hidden" name="action" value="reset_phases">
+                    <button type="submit" class="btn btn-outline-warning w-100" 
+                            onclick="return confirm('האם אתה בטוח שברצונך לאפס את השלבים לברירת המחדל?')">
+                        <i class="fas fa-undo me-2"></i>
+                        אפס לברירת מחדל
+                    </button>
+                </form>
+                
+                <div class="card bg-light">
+                    <div class="card-body">
+                        <h6 class="card-title">שלבים מוגדרים מראש:</h6>
+                        <ul class="list-unstyled mb-0">
+                            <li>1. תחילת פרויקט</li>
+                            <li>2. חפירה ויסודות</li>
+                            <li>3. בניית שלד</li>
+                            <li>4. גמר חוץ</li>
+                            <li>5. התקנות</li>
+                            <li>6. גמר פנים</li>
+                            <li>7. בדיקות סיום</li>
+                            <li>8. מסירה</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Make phases sortable (simple drag and drop simulation)
+document.addEventListener('DOMContentLoaded', function() {
+    const sortableContainer = document.querySelector('.sortable-phases');
+    if (sortableContainer) {
+        let draggedElement = null;
+        
+        const phaseItems = sortableContainer.querySelectorAll('.sortable-phase-item');
+        phaseItems.forEach(item => {
+            item.draggable = true;
+            item.style.cursor = 'move';
+            
+            item.addEventListener('dragstart', function(e) {
+                draggedElement = this;
+                this.style.opacity = '0.5';
+            });
+            
+            item.addEventListener('dragend', function(e) {
+                this.style.opacity = '1';
+                draggedElement = null;
+            });
+            
+            item.addEventListener('dragover', function(e) {
+                e.preventDefault();
+            });
+            
+            item.addEventListener('drop', function(e) {
+                e.preventDefault();
+                if (draggedElement !== this) {
+                    const allItems = Array.from(sortableContainer.children);
+                    const draggedIndex = allItems.indexOf(draggedElement);
+                    const targetIndex = allItems.indexOf(this);
+                    
+                    if (draggedIndex < targetIndex) {
+                        this.parentNode.insertBefore(draggedElement, this.nextSibling);
+                    } else {
+                        this.parentNode.insertBefore(draggedElement, this);
+                    }
+                    
+                    // Update numbering
+                    updateNumbering();
+                }
+            });
+        });
+        
+        function updateNumbering() {
+            const items = sortableContainer.querySelectorAll('.sortable-phase-item');
+            items.forEach((item, index) => {
+                const span = item.querySelector('span');
+                const text = span.textContent;
+                span.textContent = `${index + 1}. ${text.substring(text.indexOf('.') + 2)}`;
+            });
+        }
+    }
+});
+</script>
+{% endblock %}

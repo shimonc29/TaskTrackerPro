@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>הוספת פרויקט חדש - מערכת ניהול דיירים</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+</head>
+<body>
+    <div class="admin-container">
+        <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+            <div class="container">
+                <a class="navbar-brand" href="{{ url_for('admin_dashboard') }}">
+                    <i class="fas fa-building"></i> {{ contractor.company_name }}
+                </a>
+                <div class="navbar-nav ms-auto">
+                    <a class="nav-link" href="{{ url_for('admin_dashboard') }}">
+                        <i class="fas fa-home"></i> בית
+                    </a>
+                    <a class="nav-link" href="{{ url_for('admin_phases') }}">
+                        <i class="fas fa-layer-group"></i> שלבי בניה
+                    </a>
+                    <a class="nav-link" href="{{ url_for('logout') }}">
+                        <i class="fas fa-sign-out-alt"></i> יציאה
+                    </a>
+                </div>
+            </div>
+        </nav>
+
+        <div class="container mt-4">
+            <div class="row">
+                <div class="col-md-8 mx-auto">
+                    <div class="card glass-card">
+                        <div class="card-header">
+                            <h3 class="card-title">
+                                <i class="fas fa-plus-circle"></i> הוספת פרויקט חדש
+                            </h3>
+                        </div>
+                        <div class="card-body">
+                            {% with messages = get_flashed_messages(with_categories=true) %}
+                                {% if messages %}
+                                    {% for category, message in messages %}
+                                        <div class="alert alert-{{ 'danger' if category == 'error' else 'success' if category == 'success' else 'info' }} alert-dismissible fade show" role="alert">
+                                            {{ message }}
+                                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                                        </div>
+                                    {% endfor %}
+                                {% endif %}
+                            {% endwith %}
+
+                            <form method="POST" action="{{ url_for('add_project') }}">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="project_name" class="form-label">
+                                                <i class="fas fa-project-diagram"></i> שם הפרויקט *
+                                            </label>
+                                            <input type="text" class="form-control" id="project_name" name="project_name" required>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="client_name" class="form-label">
+                                                <i class="fas fa-user"></i> שם הלקוח *
+                                            </label>
+                                            <input type="text" class="form-control" id="client_name" name="client_name" required>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="client_email" class="form-label">
+                                                <i class="fas fa-envelope"></i> אימייל
+                                            </label>
+                                            <input type="email" class="form-control" id="client_email" name="client_email">
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="client_phone" class="form-label">
+                                                <i class="fas fa-phone"></i> טלפון
+                                            </label>
+                                            <input type="tel" class="form-control" id="client_phone" name="client_phone">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="project_address" class="form-label">
+                                        <i class="fas fa-map-marker-alt"></i> כתובת הפרויקט *
+                                    </label>
+                                    <input type="text" class="form-control" id="project_address" name="project_address" required>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="estimated_completion" class="form-label">
+                                        <i class="fas fa-calendar-alt"></i> תאריך סיום משוער
+                                    </label>
+                                    <input type="date" class="form-control" id="estimated_completion" name="estimated_completion">
+                                </div>
+
+                                <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                                    <a href="{{ url_for('admin_dashboard') }}" class="btn btn-secondary">
+                                        <i class="fas fa-arrow-left"></i> ביטול
+                                    </a>
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-plus"></i> הוסף פרויקט
+                                    </button>
+                                </div>
+                            </form>
+
+                            <div class="mt-4 alert alert-info">
+                                <i class="fas fa-info-circle"></i>
+                                <strong>הערה:</strong> לאחר הוספת הפרויקט, תקבל מספר דייר שיוכל הלקוח להשתמש בו כדי לעקוב אחר התקדמות הפרויקט.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -19,23 +19,84 @@ def load_data():
         with open(DATA_FILE, 'r', encoding='utf-8') as f:
             return json.load(f)
     except FileNotFoundError:
-        return {"users": [], "admin": {"username": "admin", "password": "admin123"}}
+        return {
+            "contractors": [
+                {
+                    "id": "admin",
+                    "username": "admin",
+                    "password": "admin123",
+                    "company_name": "חברת בניה דוגמה",
+                    "email": "admin@example.com",
+                    "phone": "050-1234567",
+                    "max_projects": 100,
+                    "custom_phases": []
+                }
+            ],
+            "projects": [
+                {
+                    "id": 1,
+                    "contractor_id": "admin",
+                    "tenant_id": 1,
+                    "name": "משפחת כהן",
+                    "email": "cohen@example.com",
+                    "phone": "050-1234567",
+                    "project_address": "שדרות העצמאות 7, תל אביב",
+                    "status": "בניית שלד",
+                    "estimated_completion": "2025-12-15",
+                    "contractor_contact": "יוסי בנייה - 052-9876543",
+                    "messages": []
+                }
+            ]
+        }
 
 def save_data(data):
     """Save data to JSON file"""
     with open(DATA_FILE, 'w', encoding='utf-8') as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
 
-def get_user_by_id(user_id):
-    """Get user by ID"""
+def get_contractor_by_id(contractor_id):
+    """Get contractor by ID"""
     data = load_data()
-    for user in data['users']:
-        if user['id'] == user_id:
-            return user
+    for contractor in data['contractors']:
+        if contractor['id'] == contractor_id:
+            return contractor
     return None
 
-def get_construction_phases():
-    """Get list of construction phases in Hebrew"""
+def get_contractor_by_username(username):
+    """Get contractor by username"""
+    data = load_data()
+    for contractor in data['contractors']:
+        if contractor['username'] == username:
+            return contractor
+    return None
+
+def get_project_by_tenant_id(tenant_id):
+    """Get project by tenant ID"""
+    data = load_data()
+    for project in data['projects']:
+        if project['tenant_id'] == tenant_id:
+            return project
+    return None
+
+def get_contractor_projects(contractor_id):
+    """Get all projects for a contractor"""
+    data = load_data()
+    return [project for project in data['projects'] if project['contractor_id'] == contractor_id]
+
+def get_next_tenant_id():
+    """Get next available tenant ID"""
+    data = load_data()
+    max_id = max([project['tenant_id'] for project in data['projects']], default=0)
+    return max_id + 1
+
+def get_construction_phases(contractor_id=None):
+    """Get list of construction phases for a specific contractor"""
+    if contractor_id:
+        contractor = get_contractor_by_id(contractor_id)
+        if contractor and contractor.get('custom_phases'):
+            return contractor['custom_phases']
+    
+    # Default phases
     return [
         "תחילת פרויקט",
         "חפירה ויסודות",
@@ -46,6 +107,15 @@ def get_construction_phases():
         "בדיקות סיום",
         "מסירה"
     ]
+
+def save_construction_phases(contractor_id, phases):
+    """Save construction phases for a specific contractor"""
+    data = load_data()
+    for contractor in data['contractors']:
+        if contractor['id'] == contractor_id:
+            contractor['custom_phases'] = phases
+            break
+    save_data(data)
 
 @app.route('/')
 def index():
@@ -59,9 +129,10 @@ def tenant_login():
         tenant_id = request.form.get('tenant_id')
         try:
             tenant_id = int(tenant_id)
-            user = get_user_by_id(tenant_id)
-            if user:
-                session['user_id'] = tenant_id
+            project = get_project_by_tenant_id(tenant_id)
+            if project:
+                session['tenant_id'] = tenant_id
+                session['project_id'] = project['id']
                 session['user_type'] = 'tenant'
                 flash('התחברת בהצלחה!', 'success')
                 return redirect(url_for('tenant_dashboard'))
@@ -75,65 +146,65 @@ def tenant_login():
 @app.route('/tenant/dashboard')
 def tenant_dashboard():
     """Tenant dashboard showing construction status"""
-    if 'user_id' not in session or session.get('user_type') != 'tenant':
+    if 'tenant_id' not in session or session.get('user_type') != 'tenant':
         return redirect(url_for('tenant_login'))
     
-    user = get_user_by_id(session['user_id'])
-    if not user:
+    project = get_project_by_tenant_id(session['tenant_id'])
+    if not project:
         return redirect(url_for('tenant_login'))
     
-    phases = get_construction_phases()
-    current_phase_index = phases.index(user['status']) if user['status'] in phases else 0
+    phases = get_construction_phases(project['contractor_id'])
+    current_phase_index = phases.index(project['status']) if project['status'] in phases else 0
     
     return render_template('tenant_dashboard.html', 
-                         user=user, 
+                         user=project, 
                          phases=phases, 
                          current_phase_index=current_phase_index)
 
 @app.route('/tenant/contact', methods=['GET', 'POST'])
 def tenant_contact():
     """Tenant contact form"""
-    if 'user_id' not in session or session.get('user_type') != 'tenant':
+    if 'tenant_id' not in session or session.get('user_type') != 'tenant':
         return redirect(url_for('tenant_login'))
     
-    user = get_user_by_id(session['user_id'])
-    if not user:
+    project = get_project_by_tenant_id(session['tenant_id'])
+    if not project:
         return redirect(url_for('tenant_login'))
     
     if request.method == 'POST':
         message_content = request.form.get('message')
         if message_content:
             data = load_data()
-            for i, u in enumerate(data['users']):
-                if u['id'] == session['user_id']:
+            for i, p in enumerate(data['projects']):
+                if p['tenant_id'] == session['tenant_id']:
                     new_message = {
                         "date": datetime.now().strftime("%Y-%m-%d %H:%M"),
                         "content": message_content,
                         "reply": None,
                         "status": "ממתין לתגובה"
                     }
-                    data['users'][i]['messages'].append(new_message)
+                    data['projects'][i]['messages'].append(new_message)
                     save_data(data)
                     flash('הפנייה נשלחה בהצלחה!', 'success')
                     return redirect(url_for('tenant_dashboard'))
         else:
             flash('נא להזין תוכן הודעה', 'error')
     
-    return render_template('tenant_contact.html', user=user)
+    return render_template('tenant_contact.html', user=project)
 
 @app.route('/admin/login', methods=['GET', 'POST'])
 def admin_login():
-    """Admin login page"""
+    """Contractor login page"""
     if request.method == 'POST':
         username = request.form.get('username')
         password = request.form.get('password')
         
-        data = load_data()
-        admin = data.get('admin', {})
+        contractor = get_contractor_by_username(username)
         
-        if username == admin.get('username') and password == admin.get('password'):
-            session['user_type'] = 'admin'
-            flash('התחברת כמנהל בהצלחה!', 'success')
+        if contractor and contractor.get('password') == password:
+            session['user_type'] = 'contractor'
+            session['contractor_id'] = contractor['id']
+            flash('התחברת בהצלחה!', 'success')
             return redirect(url_for('admin_dashboard'))
         else:
             flash('שם משתמש או סיסמה שגויים', 'error')
@@ -142,45 +213,102 @@ def admin_login():
 
 @app.route('/admin/dashboard')
 def admin_dashboard():
-    """Admin dashboard showing all tenants"""
-    if session.get('user_type') != 'admin':
+    """Contractor dashboard showing all projects"""
+    if session.get('user_type') != 'contractor':
         return redirect(url_for('admin_login'))
     
-    data = load_data()
-    users = data.get('users', [])
+    contractor_id = session.get('contractor_id')
+    projects = get_contractor_projects(contractor_id)
     
     # Count pending messages
-    for user in users:
-        user['pending_messages'] = len([msg for msg in user['messages'] if msg.get('reply') is None])
+    for project in projects:
+        project['pending_messages'] = len([msg for msg in project['messages'] if msg.get('reply') is None])
     
-    return render_template('admin_dashboard.html', users=users)
+    return render_template('admin_dashboard.html', users=projects)
+
+@app.route('/admin/phases', methods=['GET', 'POST'])
+def admin_phases():
+    """Contractor page to manage construction phases"""
+    if session.get('user_type') != 'contractor':
+        return redirect(url_for('admin_login'))
+    
+    contractor_id = session.get('contractor_id')
+    
+    if request.method == 'POST':
+        action = request.form.get('action')
+        
+        if action == 'add_phase':
+            new_phase = request.form.get('new_phase')
+            if new_phase:
+                phases = get_construction_phases(contractor_id)
+                phases.append(new_phase)
+                save_construction_phases(contractor_id, phases)
+                flash('שלב חדש נוסף בהצלחה!', 'success')
+        
+        elif action == 'remove_phase':
+            phase_index = int(request.form.get('phase_index'))
+            phases = get_construction_phases(contractor_id)
+            if 0 <= phase_index < len(phases):
+                removed_phase = phases.pop(phase_index)
+                save_construction_phases(contractor_id, phases)
+                flash(f'שלב "{removed_phase}" נמחק בהצלחה!', 'success')
+        
+        elif action == 'reorder_phases':
+            new_order = request.form.getlist('phases')
+            if new_order:
+                save_construction_phases(contractor_id, new_order)
+                flash('סדר השלבים עודכן בהצלחה!', 'success')
+        
+        elif action == 'reset_phases':
+            default_phases = [
+                "תחילת פרויקט",
+                "חפירה ויסודות", 
+                "בניית שלד",
+                "גמר חוץ",
+                "התקנות",
+                "גמר פנים",
+                "בדיקות סיום",
+                "מסירה"
+            ]
+            save_construction_phases(contractor_id, default_phases)
+            flash('השלבים אופסו לברירת המחדל!', 'info')
+        
+        return redirect(url_for('admin_phases'))
+    
+    phases = get_construction_phases(contractor_id)
+    return render_template('admin_phases.html', phases=phases)
 
 @app.route('/admin/tenant/<int:tenant_id>')
 def admin_tenant_detail(tenant_id):
-    """Admin view of specific tenant"""
-    if session.get('user_type') != 'admin':
+    """Contractor view of specific project"""
+    if session.get('user_type') != 'contractor':
         return redirect(url_for('admin_login'))
     
-    user = get_user_by_id(tenant_id)
-    if not user:
-        flash('דייר לא נמצא', 'error')
+    project = get_project_by_tenant_id(tenant_id)
+    if not project:
+        flash('פרויקט לא נמצא', 'error')
         return redirect(url_for('admin_dashboard'))
     
-    phases = get_construction_phases()
-    return render_template('admin_tenant_detail.html', user=user, phases=phases)
+    # Verify the project belongs to the contractor
+    if project['contractor_id'] != session.get('contractor_id'):
+        flash('אין לך הרשאה לצפות בפרויקט זה', 'error')
+        return redirect(url_for('admin_dashboard'))
+    
+    phases = get_construction_phases(session.get('contractor_id'))
+    return render_template('admin_tenant_detail.html', user=project, phases=phases)
 
 @app.route('/admin/update_status/<int:tenant_id>', methods=['POST'])
 def update_status(tenant_id):
-    """Update tenant construction status"""
-    if session.get('user_type') != 'admin':
+    """Update project construction status"""
+    if session.get('user_type') != 'contractor':
         return redirect(url_for('admin_login'))
     
     new_status = request.form.get('status')
     if new_status:
         data = load_data()
-        for i, user in enumerate(data['users']):
-            if user['id'] == tenant_id:
-                data['users'][i]['status'] = new_status
+        for i, project in enumerate(data['projects']):
+            if project['tenant_id'] == tenant_id and project['contractor_id'] == session.get('contractor_id'):
+                data['projects'][i]['status'] = new_status
                 save_data(data)
                 flash('סטטוס עודכן בהצלחה!', 'success')
                 break
@@ -189,24 +317,74 @@ def update_status(tenant_id):
 
 @app.route('/admin/reply_message/<int:tenant_id>/<int:message_index>', methods=['POST'])
 def reply_message(tenant_id, message_index):
-    """Reply to tenant message"""
-    if session.get('user_type') != 'admin':
+    """Reply to project message"""
+    if session.get('user_type') != 'contractor':
         return redirect(url_for('admin_login'))
     
     reply_content = request.form.get('reply')
     if reply_content:
         data = load_data()
-        for i, user in enumerate(data['users']):
-            if user['id'] == tenant_id:
-                if message_index < len(user['messages']):
-                    data['users'][i]['messages'][message_index]['reply'] = reply_content
-                    data['users'][i]['messages'][message_index]['status'] = 'נענה'
-                    data['users'][i]['messages'][message_index]['reply_date'] = datetime.now().strftime("%Y-%m-%d %H:%M")
+        for i, project in enumerate(data['projects']):
+            if project['tenant_id'] == tenant_id and project['contractor_id'] == session.get('contractor_id'):
+                if message_index < len(project['messages']):
+                    data['projects'][i]['messages'][message_index]['reply'] = reply_content
+                    data['projects'][i]['messages'][message_index]['status'] = 'נענה'
+                    data['projects'][i]['messages'][message_index]['reply_date'] = datetime.now().strftime("%Y-%m-%d %H:%M")
                     save_data(data)
                     flash('תגובה נשלחה בהצלחה!', 'success')
                 break
     
     return redirect(url_for('admin_tenant_detail', tenant_id=tenant_id))
+
+@app.route('/admin/add_project', methods=['GET', 'POST'])
+def add_project():
+    """Add new project for contractor"""
+    if session.get('user_type') != 'contractor':
+        return redirect(url_for('admin_login'))
+    
+    contractor_id = session.get('contractor_id')
+    contractor = get_contractor_by_id(contractor_id)
+    
+    if request.method == 'POST':
+        project_name = request.form.get('project_name')
+        client_name = request.form.get('client_name')
+        client_email = request.form.get('client_email')
+        client_phone = request.form.get('client_phone')
+        project_address = request.form.get('project_address')
+        estimated_completion = request.form.get('estimated_completion')
+        
+        if all([project_name, client_name, project_address]):
+            data = load_data()
+            
+            # Check if contractor can add more projects
+            current_projects = len(get_contractor_projects(contractor_id))
+            if current_projects >= contractor.get('max_projects', 10):
+                flash('הגעת למספר הפרויקטים המקסימלי במנוי שלך', 'error')
+                return render_template('admin_add_project.html', contractor=contractor)
+            
+            new_project = {
+                'id': len(data['projects']) + 1,
+                'contractor_id': contractor_id,
+                'tenant_id': get_next_tenant_id(),
+                'name': client_name,
+                'email': client_email,
+                'phone': client_phone,
+                'project_address': project_address,
+                'project_name': project_name,
+                'status': 'תחילת פרויקט',
+                'estimated_completion': estimated_completion,
+                'contractor_contact': f"{contractor.get('company_name', 'קבלן')} - {contractor.get('phone', '')}",
+                'messages': []
+            }
+            
+            data['projects'].append(new_project)
+            save_data(data)
+            flash(f'פרויקט חדש נוסף בהצלחה! מספר דייר: {new_project["tenant_id"]}', 'success')
+            return redirect(url_for('admin_dashboard'))
+        else:
+            flash('אנא מלא את כל השדות הנדרשים', 'error')
+    
+    return render_template('admin_add_project.html', contractor=contractor)
 
 @app.route('/logout')
 def logout():

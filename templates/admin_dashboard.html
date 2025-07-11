@@ -8,8 +8,8 @@
         <div class="card mb-4">
             <div class="card-header bg-dark text-white">
                 <h4 class="mb-0">
-                    <i class="fas fa-users me-2"></i>
-                    לוח ניהול דיירים
+                    <i class="fas fa-building me-2"></i>
+                    לוח ניהול פרויקטים
                 </h4>
             </div>
             <div class="card-body">
@@ -19,7 +19,7 @@
                             <div class="card-body">
                                 <i class="fas fa-home fa-2x mb-2"></i>
                                 <h5>{{ users|length }}</h5>
-                                <p class="mb-0">סה"כ דיירים</p>
+                                <p class="mb-0">סה"כ פרויקטים</p>
                             </div>
                         </div>
                     </div>
@@ -59,19 +59,24 @@
 <div class="row">
     <div class="col-12">
         <div class="card">
-            <div class="card-header">
+            <div class="card-header d-flex justify-content-between align-items-center">
                 <h5 class="mb-0">
                     <i class="fas fa-list me-2"></i>
-                    רשימת דיירים
+                    רשימת פרויקטים
                 </h5>
+                <a href="{{ url_for('add_project') }}" class="btn btn-primary">
+                    <i class="fas fa-plus me-2"></i>
+                    הוספת פרויקט חדש
+                </a>
             </div>
             <div class="card-body">
                 <div class="table-responsive">
                     <table class="table table-striped">
                         <thead>
                             <tr>
-                                <th>מספר</th>
-                                <th>שם הדייר</th>
+                                <th>מספר דייר</th>
+                                <th>שם הפרויקט</th>
+                                <th>שם הלקוח</th>
                                 <th>כתובת</th>
                                 <th>שלב נוכחי</th>
                                 <th>פניות ממתינות</th>
@@ -82,7 +87,8 @@
                         <tbody>
                             {% for user in users %}
                             <tr>
-                                <td>{{ user.id }}</td>
+                                <td>{{ user.tenant_id }}</td>
+                                <td>{{ user.project_name if user.project_name else 'פרויקט' }}</td>
                                 <td>{{ user.name }}</td>
                                 <td>{{ user.project_address }}</td>
                                 <td>
@@ -97,7 +103,7 @@
                                 </td>
                                 <td>{{ user.estimated_completion }}</td>
                                 <td>
-                                    <a href="{{ url_for('admin_tenant_detail', tenant_id=user.id) }}" 
+                                    <a href="{{ url_for('admin_tenant_detail', tenant_id=user.tenant_id) }}" 
                                        class="btn btn-sm btn-primary">
                                         <i class="fas fa-eye me-1"></i>
                                         צפה
