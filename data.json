@@ -1,0 +1,63 @@
+{
+  "users": [
+    {
+      "id": 1,
+      "name": "משפחת כהן",
+      "email": "cohen@example.com",
+      "phone": "050-1234567",
+      "project_address": "שדרות העצמאות 7, תל אביב",
+      "status": "בניית שלד",
+      "estimated_completion": "2025-12-15",
+      "contractor_contact": "יוסי בנייה - 052-9876543",
+      "messages": [
+        {
+          "date": "2025-07-09 14:30",
+          "content": "מתי אמור להתבצע שלב הטיח?",
+          "reply": "הטיח יבוצע בעוד כשבועיים, לאחר סיום עבודות החשמל והאינסטלציה.",
+          "status": "נענה",
+          "reply_date": "2025-07-09 16:45"
+        },
+        {
+          "date": "2025-07-10 09:15",
+          "content": "יש רעש חזק מהאתר בניה בשעות הבוקר המוקדמות",
+          "reply": null,
+          "status": "ממתין לתגובה"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "משפחת לוי",
+      "email": "levi@example.com",
+      "phone": "054-2345678",
+      "project_address": "רחוב הרצל 25, רמת גן",
+      "status": "התקנות",
+      "estimated_completion": "2025-10-30",
+      "contractor_contact": "דני קבלן - 053-1122334",
+      "messages": [
+        {
+          "date": "2025-07-08 11:20",
+          "content": "האם ניתן לקבל עדכון על התקנת החשמל?",
+          "reply": "התקנת החשמל תסתיים השבוע הבא. נתאם ביקור לבדיקה.",
+          "status": "נענה",
+          "reply_date": "2025-07-08 13:30"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "משפחת אברהם",
+      "email": "abraham@example.com",
+      "phone": "052-3456789",
+      "project_address": "שדרות רוטשילד 123, תל אביב",
+      "status": "חפירה ויסודות",
+      "estimated_completion": "2026-03-15",
+      "contractor_contact": "מיכל בנייה - 054-9988776",
+      "messages": []
+    }
+  ],
+  "admin": {
+    "username": "admin",
+    "password": "admin123"
+  }
+}

@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+
+{% block title %}ניהול דייר - {{ user.name }}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="card mb-4">
+            <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+                <h4 class="mb-0">
+                    <i class="fas fa-user me-2"></i>
+                    {{ user.name }}
+                </h4>
+                <a href="{{ url_for('admin_dashboard') }}" class="btn btn-light btn-sm">
+                    <i class="fas fa-arrow-right me-1"></i>
+                    חזור לרשימה
+                </a>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <h6><i class="fas fa-map-marker-alt me-2"></i>כתובת:</h6>
+                        <p>{{ user.project_address }}</p>
+                    </div>
+                    <div class="col-md-4">
+                        <h6><i class="fas fa-phone me-2"></i>טלפון:</h6>
+                        <p>{{ user.phone }}</p>
+                    </div>
+                    <div class="col-md-4">
+                        <h6><i class="fas fa-envelope me-2"></i>אימייל:</h6>
+                        <p>{{ user.email }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card mb-4">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0">
+                    <i class="fas fa-tasks me-2"></i>
+                    עדכון סטטוס בניה
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('update_status', tenant_id=user.id) }}">
+                    <div class="mb-3">
+                        <label for="status" class="form-label">שלב נוכחי:</label>
+                        <select class="form-select" id="status" name="status" required>
+                            {% for phase in phases %}
+                                <option value="{{ phase }}" {% if phase == user.status %}selected{% endif %}>
+                                    {{ phase }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-success">
+                        <i class="fas fa-save me-2"></i>
+                        עדכן סטטוס
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card mb-4">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0">
+                    <i class="fas fa-info-circle me-2"></i>
+                    פרטי פרויקט
+                </h5>
+            </div>
+            <div class="card-body">
+                <p><strong>שלב נוכחי:</strong> 
+                    <span class="badge bg-primary">{{ user.status }}</span>
+                </p>
+                <p><strong>תאריך מסירה משוער:</strong> {{ user.estimated_completion }}</p>
+                <p><strong>איש קשר:</strong> {{ user.contractor_contact }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-comments me-2"></i>
+                    פניות הדייר
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if user.messages %}
+                    {% for message in user.messages %}
+                        <div class="message-item mb-4 p-3 border rounded">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <small class="text-muted">
+                                    <i class="fas fa-calendar me-1"></i>
+                                    {{ message.date }}
+                                </small>
+                                <span class="badge {% if message.status == 'נענה' %}bg-success{% else %}bg-warning{% endif %}">
+                                    {{ message.status }}
+                                </span>
+                            </div>
+                            
+                            <div class="message-content mb-3">
+                                <strong>הודעת הדייר:</strong>
+                                <p class="mb-0">{{ message.content }}</p>
+                            </div>
+                            
+                            {% if message.reply %}
+                                <div class="reply-content bg-light p-3 rounded mb-3">
+                                    <strong>תגובתך:</strong>
+                                    <p class="mb-1">{{ message.reply }}</p>
+                                    <small class="text-muted">
+                                        <i class="fas fa-clock me-1"></i>
+                                        {{ message.reply_date }}
+                                    </small>
+                                </div>
+                            {% else %}
+                                <form method="POST" action="{{ url_for('reply_message', tenant_id=user.id, message_index=loop.index0) }}" class="mt-3">
+                                    <div class="mb-3">
+                                        <label for="reply_{{ loop.index0 }}" class="form-label">תגובה:</label>
+                                        <textarea class="form-control" id="reply_{{ loop.index0 }}" name="reply" rows="3" required 
+                                                  placeholder="כתוב כאן את תגובתך..."></textarea>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary btn-sm">
+                                        <i class="fas fa-reply me-1"></i>
+                                        שלח תגובה
+                                    </button>
+                                </form>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                        <p class="text-muted">אין פניות מהדייר</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

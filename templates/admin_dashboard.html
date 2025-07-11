@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+
+{% block title %}לוח ניהול - מנהל{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="card mb-4">
+            <div class="card-header bg-dark text-white">
+                <h4 class="mb-0">
+                    <i class="fas fa-users me-2"></i>
+                    לוח ניהול דיירים
+                </h4>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="card text-center bg-primary text-white">
+                            <div class="card-body">
+                                <i class="fas fa-home fa-2x mb-2"></i>
+                                <h5>{{ users|length }}</h5>
+                                <p class="mb-0">סה"כ דיירים</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card text-center bg-warning text-white">
+                            <div class="card-body">
+                                <i class="fas fa-envelope fa-2x mb-2"></i>
+                                <h5>{{ users|sum(attribute='pending_messages') }}</h5>
+                                <p class="mb-0">פניות ממתינות</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card text-center bg-success text-white">
+                            <div class="card-body">
+                                <i class="fas fa-check-circle fa-2x mb-2"></i>
+                                <h5>{{ users|selectattr('status', 'equalto', 'מסירה')|list|length }}</h5>
+                                <p class="mb-0">פרויקטים שנמסרו</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card text-center bg-info text-white">
+                            <div class="card-body">
+                                <i class="fas fa-hammer fa-2x mb-2"></i>
+                                <h5>{{ users|selectattr('status', 'ne', 'מסירה')|list|length }}</h5>
+                                <p class="mb-0">בבנייה</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-list me-2"></i>
+                    רשימת דיירים
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>מספר</th>
+                                <th>שם הדייר</th>
+                                <th>כתובת</th>
+                                <th>שלב נוכחי</th>
+                                <th>פניות ממתינות</th>
+                                <th>מסירה משוערת</th>
+                                <th>פעולות</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for user in users %}
+                            <tr>
+                                <td>{{ user.id }}</td>
+                                <td>{{ user.name }}</td>
+                                <td>{{ user.project_address }}</td>
+                                <td>
+                                    <span class="badge bg-primary">{{ user.status }}</span>
+                                </td>
+                                <td>
+                                    {% if user.pending_messages > 0 %}
+                                        <span class="badge bg-warning">{{ user.pending_messages }}</span>
+                                    {% else %}
+                                        <span class="badge bg-success">0</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ user.estimated_completion }}</td>
+                                <td>
+                                    <a href="{{ url_for('admin_tenant_detail', tenant_id=user.id) }}" 
+                                       class="btn btn-sm btn-primary">
+                                        <i class="fas fa-eye me-1"></i>
+                                        צפה
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
