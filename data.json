@@ -1,97 +1,16 @@
 {
   "contractors": [
     {
-      "id": "admin",
-      "username": "admin",
-      "password": "admin123",
-      "company_name": "חברת בניה דוגמה",
-      "email": "admin@example.com",
-      "phone": "050-1234567",
+      "id": "1",
+      "username": "shimon29@gmail.com",
+      "password": "shimon@4412",
+      "company_name": "חברת בניה",
+      "email": "shimon29@gmail.com",
+      "phone": "",
       "max_projects": 100,
-      "custom_phases": []
-    },
-    {
-      "id": "2",
-      "username": "shimon",
-      "password": "1234",
-      "company_name": "שמעון",
-      "email": "shimonc29@gmail.com",
-      "phone": "0525666500",
-      "max_projects": 5,
       "custom_phases": []
     }
   ],
-  "projects": [
-    {
-      "id": 1,
-      "contractor_id": "admin",
-      "tenant_id": 1,
-      "name": "משפחת כהן",
-      "email": "cohen@example.com",
-      "phone": "050-1234567",
-      "project_address": "שדרות העצמאות 7, תל אביב",
-      "project_name": "בניית וילה",
-      "status": "בניית שלד",
-      "estimated_completion": "2025-12-15",
-      "contractor_contact": "יוסי בנייה - 052-9876543",
-      "messages": [
-        {
-          "date": "2025-07-09 14:30",
-          "content": "מתי אמור להתבצע שלב הטיח?",
-          "reply": "הטיח יבוצע בעוד כשבועיים, לאחר סיום עבודות החשמל והאינסטלציה.",
-          "status": "נענה",
-          "reply_date": "2025-07-09 16:45"
-        },
-        {
-          "date": "2025-07-10 09:15",
-          "content": "יש רעש חזק מהאתר בניה בשעות הבוקר המוקדמות",
-          "reply": "אנחנו בודקים את זה",
-          "status": "נענה",
-          "reply_date": "2025-07-11 08:23"
-        },
-        {
-          "date": "2025-07-11 07:05",
-          "content": "אשמח שתחזרו אלי",
-          "reply": null,
-          "status": "ממתין לתגובה"
-        }
-      ]
-    },
-    {
-      "id": 2,
-      "contractor_id": "admin",
-      "tenant_id": 2,
-      "name": "משפחת לוי",
-      "email": "levi@example.com",
-      "phone": "054-2345678",
-      "project_address": "רחוב הרצל 25, רמת גן",
-      "project_name": "שיפוץ דירה",
-      "status": "התקנות",
-      "estimated_completion": "2025-10-30",
-      "contractor_contact": "דני קבלן - 053-1122334",
-      "messages": [
-        {
-          "date": "2025-07-08 11:20",
-          "content": "האם ניתן לקבל עדכון על התקנת החשמל?",
-          "reply": "התקנת החשמל תסתיים השבוע הבא. נתאם ביקור לבדיקה.",
-          "status": "נענה",
-          "reply_date": "2025-07-08 13:30"
-        }
-      ]
-    },
-    {
-      "id": 3,
-      "contractor_id": "admin",
-      "tenant_id": 3,
-      "name": "משפחת אברהם",
-      "email": "abraham@example.com",
-      "phone": "052-3456789",
-      "project_address": "שדרות רוטשילד 123, תל אביב",
-      "project_name": "בניית דירה",
-      "status": "חפירה ויסודות",
-      "estimated_completion": "2026-03-15",
-      "contractor_contact": "מיכל בנייה - 054-9988776",
-      "messages": []
-    }
-  ]
+  "projects": [],
+  "documents": []
 }
