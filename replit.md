@@ -27,11 +27,13 @@ Preferred communication style: Simple, everyday language.
 
 ### 1. User Management
 - **Tenant Interface**: Login with tenant ID, dashboard view, contact form
-- **Admin Interface**: Login with username/password, tenant management, status updates
-- **Session Handling**: Role-based access control (tenant/admin)
+- **Contractor Interface**: Login with username/password, project management, status updates
+- **Super Admin Interface**: Secure login for system administrator, manage all contractors and projects
+- **Session Handling**: Role-based access control (tenant/contractor/superadmin)
 
 ### 2. Data Models
-- **Contractor Structure**: ID, username, password, company name, email, phone, subscription plan, max projects
+- **Super Admin**: Username, hashed password (secure authentication)
+- **Contractor Structure**: ID, username, password, company name, email, phone, subscription plan, max projects, is_active status
 - **Project Structure**: ID, contractor ID, tenant ID, project name, client name, email, phone, address, status, completion date
 - **Message System**: Date, content, reply, status tracking
 - **Construction Phases**: Customizable Hebrew phases per contractor, with default phases available
@@ -108,9 +110,18 @@ Preferred communication style: Simple, everyday language.
 
 The system is designed as an MVP with focus on core functionality rather than scalability, making it suitable for small-scale construction project management.
 
-## Recent Changes (July 2025)
+## Recent Changes (November 2025)
 
-### Document Management System Added
+### Super Admin System Added
+- **Secure Authentication**: Hashed password storage using werkzeug security
+- **System Overview Dashboard**: Statistics on all contractors, projects, and documents
+- **Contractor Management**: View, edit, and toggle active status for all contractors
+- **Global Project View**: See all projects across all contractors in one place
+- **Access Control**: Separate login at /superadmin/login with secure session management
+- **Access URL**: Navigate to `/superadmin/login` to access the admin panel
+- **Note**: Super admin credentials are stored securely in data.json with hashed password
+
+### Document Management System Added (July 2025)
 - **File Upload/Download**: Support for multiple file formats (PDF, Word, Excel, PowerPoint, images, text)
 - **Category Organization**: Documents categorized as contracts, quotes, approvals, plans, or other
 - **Permission System**: Role-based access control for file operations
@@ -123,3 +134,12 @@ The system is designed as an MVP with focus on core functionality rather than sc
 - **Registration System**: Streamlined contractor registration process
 - **Document Access**: Quick access buttons in project dashboards
 - **Dashboard Statistics**: Document count display alongside message counts
+
+## Data Storage Location
+
+All data is stored in `data.json` file which contains:
+- Super admin credentials (hashed password)
+- All contractors information
+- All projects and their details
+- All messages between contractors and clients
+- Document metadata (actual files in `/static/uploads/`)

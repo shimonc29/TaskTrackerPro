@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+
+{% block title %}דשבורד מנהל ראשי - מערכת ניהול{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>
+        <i class="fas fa-user-shield text-danger me-2"></i>
+        דשבורד מנהל ראשי
+    </h2>
+    <a href="{{ url_for('superadmin_logout') }}" class="btn btn-outline-danger">
+        <i class="fas fa-sign-out-alt me-2"></i>
+        התנתק
+    </a>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row mb-4">
+    <div class="col-md-3 mb-3">
+        <div class="card bg-primary text-white">
+            <div class="card-body text-center">
+                <i class="fas fa-users fa-3x mb-3"></i>
+                <h3>{{ stats.total_contractors }}</h3>
+                <p class="mb-0">סה"כ קבלנים</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3 mb-3">
+        <div class="card bg-success text-white">
+            <div class="card-body text-center">
+                <i class="fas fa-user-check fa-3x mb-3"></i>
+                <h3>{{ stats.active_contractors }}</h3>
+                <p class="mb-0">קבלנים פעילים</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3 mb-3">
+        <div class="card bg-info text-white">
+            <div class="card-body text-center">
+                <i class="fas fa-project-diagram fa-3x mb-3"></i>
+                <h3>{{ stats.total_projects }}</h3>
+                <p class="mb-0">סה"כ פרויקטים</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3 mb-3">
+        <div class="card bg-warning text-white">
+            <div class="card-body text-center">
+                <i class="fas fa-file-alt fa-3x mb-3"></i>
+                <h3>{{ stats.total_documents }}</h3>
+                <p class="mb-0">סה"כ מסמכים</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-dark text-white">
+                <h5 class="mb-0">
+                    <i class="fas fa-bolt me-2"></i>
+                    פעולות מהירות
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="d-flex gap-2 flex-wrap">
+                    <a href="{{ url_for('superadmin_contractors') }}" class="btn btn-primary">
+                        <i class="fas fa-users me-2"></i>
+                        ניהול קבלנים
+                    </a>
+                    <a href="{{ url_for('superadmin_projects') }}" class="btn btn-info">
+                        <i class="fas fa-project-diagram me-2"></i>
+                        כל הפרויקטים
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Contractors Table -->
+<div class="card">
+    <div class="card-header bg-primary text-white">
+        <h5 class="mb-0">
+            <i class="fas fa-users me-2"></i>
+            רשימת קבלנים
+        </h5>
+    </div>
+    <div class="card-body">
+        {% if contractors %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>חברה</th>
+                        <th>שם משתמש</th>
+                        <th>אימייל</th>
+                        <th>טלפון</th>
+                        <th>פרויקטים</th>
+                        <th>הודעות</th>
+                        <th>מנוי</th>
+                        <th>סטטוס</th>
+                        <th>פעולות</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for contractor in contractors %}
+                    <tr>
+                        <td>
+                            <strong>{{ contractor.company_name }}</strong>
+                        </td>
+                        <td>{{ contractor.username }}</td>
+                        <td>{{ contractor.email }}</td>
+                        <td>{{ contractor.phone or '-' }}</td>
+                        <td>
+                            <span class="badge bg-info">{{ contractor.project_count }}</span>
+                        </td>
+                        <td>
+                            <span class="badge bg-warning">{{ contractor.message_count }}</span>
+                        </td>
+                        <td>
+                            <small class="text-muted">מקס: {{ contractor.max_projects }}</small>
+                        </td>
+                        <td>
+                            {% if contractor.is_active %}
+                            <span class="badge bg-success">פעיל</span>
+                            {% else %}
+                            <span class="badge bg-danger">מושבת</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="btn-group btn-group-sm" role="group">
+                                <a href="{{ url_for('superadmin_contractor_detail', contractor_id=contractor.id) }}" 
+                                   class="btn btn-sm btn-outline-primary">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                                <a href="{{ url_for('superadmin_edit_contractor', contractor_id=contractor.id) }}" 
+                                   class="btn btn-sm btn-outline-warning">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="alert alert-info">
+            <i class="fas fa-info-circle me-2"></i>
+            אין קבלנים רשומים במערכת
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

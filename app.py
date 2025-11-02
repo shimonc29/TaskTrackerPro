@@ -4,6 +4,7 @@ import uuid
 from datetime import datetime
 from flask import Flask, render_template, request, redirect, url_for, session, flash, send_file
 from werkzeug.utils import secure_filename
+from werkzeug.security import check_password_hash
 import logging
 
 # Configure logging
@@ -607,6 +608,187 @@ def logout():
     session.clear()
     flash('התנתקת בהצלחה', 'info')
     return redirect(url_for('tenant_login'))
+
+# ========== SUPER ADMIN ROUTES ==========
+
+@app.route('/superadmin/login', methods=['GET', 'POST'])
+def superadmin_login():
+    """Super admin login page"""
+    if request.method == 'POST':
+        username = request.form.get('username')
+        password = request.form.get('password')
+        
+        data = load_data()
+        superadmin = data.get('superadmin', {})
+        
+        # Verify superadmin exists and has password hash
+        if not superadmin or not superadmin.get('password_hash'):
+            flash('שגיאה במערכת - אנא פנה למפתח', 'error')
+            return render_template('superadmin_login.html')
+        
+        # Verify username and password hash
+        try:
+            if (username == superadmin.get('username') and 
+                check_password_hash(superadmin.get('password_hash'), password)):
+                session['user_type'] = 'superadmin'
+                session['superadmin'] = True
+                session['superadmin_username'] = username
+                flash('התחברת בהצלחה כמנהל ראשי!', 'success')
+                return redirect(url_for('superadmin_dashboard'))
+            else:
+                flash('שם משתמש או סיסמה שגויים', 'error')
+        except ValueError:
+            flash('שגיאה באימות - אנא פנה למפתח', 'error')
+    
+    return render_template('superadmin_login.html')
+
+@app.route('/superadmin/dashboard')
+def superadmin_dashboard():
+    """Super admin dashboard - overview of all contractors and projects"""
+    if not session.get('superadmin'):
+        return redirect(url_for('superadmin_login'))
+    
+    data = load_data()
+    contractors = data.get('contractors', [])
+    projects = data.get('projects', [])
+    documents = data.get('documents', [])
+    
+    # Calculate statistics
+    total_contractors = len(contractors)
+    active_contractors = len([c for c in contractors if c.get('is_active', True)])
+    total_projects = len(projects)
+    total_documents = len(documents)
+    
+    # Add project count to each contractor
+    for contractor in contractors:
+        contractor['project_count'] = len([p for p in projects if p['contractor_id'] == contractor['id']])
+        contractor['message_count'] = sum(len(p.get('messages', [])) for p in projects if p['contractor_id'] == contractor['id'])
+    
+    stats = {
+        'total_contractors': total_contractors,
+        'active_contractors': active_contractors,
+        'total_projects': total_projects,
+        'total_documents': total_documents
+    }
+    
+    return render_template('superadmin_dashboard.html', contractors=contractors, stats=stats)
+
+@app.route('/superadmin/contractors')
+def superadmin_contractors():
+    """List all contractors"""
+    if not session.get('superadmin'):
+        return redirect(url_for('superadmin_login'))
+    
+    data = load_data()
+    contractors = data.get('contractors', [])
+    projects = data.get('projects', [])
+    
+    # Add project count to each contractor
+    for contractor in contractors:
+        contractor['project_count'] = len([p for p in projects if p['contractor_id'] == contractor['id']])
+    
+    return render_template('superadmin_contractors.html', contractors=contractors)
+
+@app.route('/superadmin/contractor/<contractor_id>')
+def superadmin_contractor_detail(contractor_id):
+    """View contractor details"""
+    if not session.get('superadmin'):
+        return redirect(url_for('superadmin_login'))
+    
+    contractor = get_contractor_by_id(contractor_id)
+    if not contractor:
+        flash('קבלן לא נמצא', 'error')
+        return redirect(url_for('superadmin_contractors'))
+    
+    projects = get_contractor_projects(contractor_id)
+    data = load_data()
+    
+    # Add message and document counts
+    for project in projects:
+        project['pending_messages'] = len([msg for msg in project.get('messages', []) if msg.get('reply') is None])
+        project['documents_count'] = len([doc for doc in data.get('documents', []) if doc.get('tenant_id') == project.get('tenant_id')])
+    
+    return render_template('superadmin_contractor_detail.html', contractor=contractor, projects=projects)
+
+@app.route('/superadmin/contractor/<contractor_id>/edit', methods=['GET', 'POST'])
+def superadmin_edit_contractor(contractor_id):
+    """Edit contractor details"""
+    if not session.get('superadmin'):
+        return redirect(url_for('superadmin_login'))
+    
+    data = load_data()
+    contractor_index = None
+    contractor = None
+    
+    for i, c in enumerate(data['contractors']):
+        if c['id'] == contractor_id:
+            contractor_index = i
+            contractor = c
+            break
+    
+    if not contractor:
+        flash('קבלן לא נמצא', 'error')
+        return redirect(url_for('superadmin_contractors'))
+    
+    if request.method == 'POST':
+        data['contractors'][contractor_index]['company_name'] = request.form.get('company_name')
+        data['contractors'][contractor_index]['email'] = request.form.get('email')
+        data['contractors'][contractor_index]['phone'] = request.form.get('phone')
+        data['contractors'][contractor_index]['max_projects'] = int(request.form.get('max_projects', 10))
+        
+        # Update password if provided
+        new_password = request.form.get('new_password')
+        if new_password:
+            data['contractors'][contractor_index]['password'] = new_password
+        
+        save_data(data)
+        flash('פרטי הקבלן עודכנו בהצלחה!', 'success')
+        return redirect(url_for('superadmin_contractor_detail', contractor_id=contractor_id))
+    
+    return render_template('superadmin_edit_contractor.html', contractor=contractor)
+
+@app.route('/superadmin/contractor/<contractor_id>/toggle_active', methods=['POST'])
+def superadmin_toggle_contractor(contractor_id):
+    """Toggle contractor active status"""
+    if not session.get('superadmin'):
+        return redirect(url_for('superadmin_login'))
+    
+    data = load_data()
+    for i, contractor in enumerate(data['contractors']):
+        if contractor['id'] == contractor_id:
+            data['contractors'][i]['is_active'] = not contractor.get('is_active', True)
+            save_data(data)
+            status = 'הופעל' if data['contractors'][i]['is_active'] else 'הושבת'
+            flash(f'חשבון הקבלן {status} בהצלחה!', 'success')
+            break
+    
+    return redirect(url_for('superadmin_contractors'))
+
+@app.route('/superadmin/projects')
+def superadmin_projects():
+    """List all projects in the system"""
+    if not session.get('superadmin'):
+        return redirect(url_for('superadmin_login'))
+    
+    data = load_data()
+    projects = data.get('projects', [])
+    contractors = {c['id']: c for c in data.get('contractors', [])}
+    
+    # Add contractor info and counts to each project
+    for project in projects:
+        contractor = contractors.get(project['contractor_id'], {})
+        project['contractor_name'] = contractor.get('company_name', 'לא ידוע')
+        project['pending_messages'] = len([msg for msg in project.get('messages', []) if msg.get('reply') is None])
+        project['documents_count'] = len([doc for doc in data.get('documents', []) if doc.get('tenant_id') == project.get('tenant_id')])
+    
+    return render_template('superadmin_projects.html', projects=projects)
+
+@app.route('/superadmin/logout')
+def superadmin_logout():
+    """Logout super admin"""
+    session.clear()
+    flash('התנתקת בהצלחה', 'info')
+    return redirect(url_for('superadmin_login'))
 
 if __name__ == '__main__':
     app.run(debug=True, host='0.0.0.0', port=5000)

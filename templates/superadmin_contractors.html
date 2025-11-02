@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block title %}ניהול קבלנים - מנהל ראשי{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>
+        <i class="fas fa-users text-primary me-2"></i>
+        ניהול קבלנים
+    </h2>
+    <div>
+        <a href="{{ url_for('superadmin_dashboard') }}" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-right me-2"></i>
+            חזור לדשבורד
+        </a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header bg-primary text-white">
+        <h5 class="mb-0">
+            <i class="fas fa-list me-2"></i>
+            כל הקבלנים במערכת
+        </h5>
+    </div>
+    <div class="card-body">
+        {% if contractors %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>חברה</th>
+                        <th>שם משתמש</th>
+                        <th>אימייל</th>
+                        <th>טלפון</th>
+                        <th>פרויקטים</th>
+                        <th>מנוי (מקס פרויקטים)</th>
+                        <th>סטטוס</th>
+                        <th>תאריך הצטרפות</th>
+                        <th>פעולות</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for contractor in contractors %}
+                    <tr>
+                        <td><code>{{ contractor.id }}</code></td>
+                        <td><strong>{{ contractor.company_name }}</strong></td>
+                        <td>{{ contractor.username }}</td>
+                        <td>{{ contractor.email }}</td>
+                        <td>{{ contractor.phone or '-' }}</td>
+                        <td>
+                            <span class="badge bg-info">{{ contractor.project_count }}</span>
+                        </td>
+                        <td>
+                            <span class="badge bg-secondary">{{ contractor.max_projects }}</span>
+                        </td>
+                        <td>
+                            {% if contractor.is_active %}
+                            <span class="badge bg-success">פעיל</span>
+                            {% else %}
+                            <span class="badge bg-danger">מושבת</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <small class="text-muted">{{ contractor.created_at or '-' }}</small>
+                        </td>
+                        <td>
+                            <div class="btn-group btn-group-sm" role="group">
+                                <a href="{{ url_for('superadmin_contractor_detail', contractor_id=contractor.id) }}" 
+                                   class="btn btn-sm btn-outline-primary" title="צפייה">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                                <a href="{{ url_for('superadmin_edit_contractor', contractor_id=contractor.id) }}" 
+                                   class="btn btn-sm btn-outline-warning" title="עריכה">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <form method="POST" action="{{ url_for('superadmin_toggle_contractor', contractor_id=contractor.id) }}" 
+                                      style="display: inline;">
+                                    <button type="submit" class="btn btn-sm btn-outline-{{ 'danger' if contractor.is_active else 'success' }}"
+                                            title="{{ 'השבתה' if contractor.is_active else 'הפעלה' }}">
+                                        <i class="fas fa-{{ 'ban' if contractor.is_active else 'check' }}"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="alert alert-info">
+            <i class="fas fa-info-circle me-2"></i>
+            אין קבלנים רשומים במערכת
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

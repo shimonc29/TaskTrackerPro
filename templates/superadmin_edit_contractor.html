@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block title %}עריכת קבלן - {{ contractor.company_name }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>
+        <i class="fas fa-edit text-warning me-2"></i>
+        עריכת פרטי קבלן
+    </h2>
+    <div>
+        <a href="{{ url_for('superadmin_contractor_detail', contractor_id=contractor.id) }}" 
+           class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-right me-2"></i>
+            ביטול
+        </a>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-warning">
+                <h5 class="mb-0">
+                    <i class="fas fa-user-edit me-2"></i>
+                    עדכון פרטים - {{ contractor.company_name }}
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="mb-3">
+                        <label for="company_name" class="form-label">שם החברה *</label>
+                        <input type="text" class="form-control" id="company_name" name="company_name" 
+                               value="{{ contractor.company_name }}" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="email" class="form-label">אימייל *</label>
+                        <input type="email" class="form-control" id="email" name="email" 
+                               value="{{ contractor.email }}" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="phone" class="form-label">טלפון</label>
+                        <input type="text" class="form-control" id="phone" name="phone" 
+                               value="{{ contractor.phone or '' }}">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="max_projects" class="form-label">מקסימום פרויקטים במנוי *</label>
+                        <input type="number" class="form-control" id="max_projects" name="max_projects" 
+                               value="{{ contractor.max_projects }}" min="1" required>
+                        <div class="form-text">
+                            כמה פרויקטים הקבלן יכול לנהל במקביל
+                        </div>
+                    </div>
+                    
+                    <hr>
+                    
+                    <div class="alert alert-warning">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        <strong>שינוי סיסמה</strong>
+                        <p class="mb-0 small">השאר ריק אם לא רוצה לשנות את הסיסמה</p>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="new_password" class="form-label">סיסמה חדשה</label>
+                        <input type="text" class="form-control" id="new_password" name="new_password">
+                        <div class="form-text">
+                            השאר ריק כדי לשמור על הסיסמה הנוכחית
+                        </div>
+                    </div>
+                    
+                    <hr>
+                    
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-warning btn-lg">
+                            <i class="fas fa-save me-2"></i>
+                            שמור שינויים
+                        </button>
+                        <a href="{{ url_for('superadmin_contractor_detail', contractor_id=contractor.id) }}" 
+                           class="btn btn-outline-secondary">
+                            ביטול
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

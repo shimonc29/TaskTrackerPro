@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block title %}כל הפרויקטים במערכת - מנהל ראשי{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>
+        <i class="fas fa-project-diagram text-info me-2"></i>
+        כל הפרויקטים במערכת
+    </h2>
+    <div>
+        <a href="{{ url_for('superadmin_dashboard') }}" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-right me-2"></i>
+            חזור לדשבורד
+        </a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header bg-info text-white">
+        <h5 class="mb-0">
+            <i class="fas fa-list me-2"></i>
+            רשימת כל הפרויקטים ({{ projects|length }})
+        </h5>
+    </div>
+    <div class="card-body">
+        {% if projects %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>מס' דייר</th>
+                        <th>שם פרויקט</th>
+                        <th>שם לקוח</th>
+                        <th>קבלן</th>
+                        <th>כתובת</th>
+                        <th>סטטוס</th>
+                        <th>הודעות</th>
+                        <th>מסמכים</th>
+                        <th>תאריך סיום</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for project in projects %}
+                    <tr>
+                        <td><strong>{{ project.tenant_id }}</strong></td>
+                        <td>{{ project.project_name or project.name }}</td>
+                        <td>{{ project.name }}</td>
+                        <td>
+                            <small class="text-muted">{{ project.contractor_name }}</small>
+                        </td>
+                        <td>{{ project.project_address }}</td>
+                        <td>
+                            <span class="badge bg-primary">{{ project.status }}</span>
+                        </td>
+                        <td>
+                            {% if project.pending_messages > 0 %}
+                            <span class="badge bg-warning">{{ project.pending_messages }}</span>
+                            {% else %}
+                            <span class="badge bg-secondary">0</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <span class="badge bg-info">{{ project.documents_count }}</span>
+                        </td>
+                        <td>
+                            <small class="text-muted">{{ project.estimated_completion or '-' }}</small>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="alert alert-info">
+            <i class="fas fa-info-circle me-2"></i>
+            אין פרויקטים במערכת
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
