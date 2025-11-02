@@ -27,11 +27,34 @@
       "phone": "0584842155",
       "project_address": "שילה מחול הכרם 5",
       "project_name": "בניין חדש בשילה",
-      "status": "תחילת פרויקט",
+      "status": "חפירה ויסודות",
       "estimated_completion": "2026-07-15",
       "contractor_contact": "חברת בניה - ",
-      "messages": []
+      "messages": [
+        {
+          "date": "2025-11-02 12:19",
+          "content": "אני רוצה לשאול שאלה לגבי הבניין...",
+          "reply": "אוקי מעולה",
+          "status": "נענה",
+          "reply_date": "2025-11-02 12:20"
+        }
+      ]
     }
   ],
-  "documents": []
+  "documents": [
+    {
+      "id": 1,
+      "project_id": 1,
+      "tenant_id": 1,
+      "filename": "1853255e894846baa9be9174630bd7aa_4.pdf",
+      "original_filename": "4.pdf",
+      "file_path": "static/uploads/1/1853255e894846baa9be9174630bd7aa_4.pdf",
+      "file_size": 47403,
+      "file_type": "pdf",
+      "category": "אישור",
+      "description": "ניהול חשבון",
+      "uploaded_by": "client",
+      "uploaded_at": "2025-11-02T12:19:44.765916"
+    }
+  ]
 }
