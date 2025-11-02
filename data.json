@@ -17,6 +17,21 @@
       "created_at": "2025-11-02"
     }
   ],
-  "projects": [],
+  "projects": [
+    {
+      "id": 1,
+      "contractor_id": "1",
+      "tenant_id": 1,
+      "name": "אשתי היקרה",
+      "email": "t99718@gmail.com",
+      "phone": "0584842155",
+      "project_address": "שילה מחול הכרם 5",
+      "project_name": "בניין חדש בשילה",
+      "status": "תחילת פרויקט",
+      "estimated_completion": "2026-07-15",
+      "contractor_contact": "חברת בניה - ",
+      "messages": []
+    }
+  ],
   "documents": []
 }
