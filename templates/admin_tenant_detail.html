@@ -101,6 +101,52 @@
 
 <div class="row">
     <div class="col-12">
+        <div class="card mb-4">
+            <div class="card-header bg-warning text-dark">
+                <h5 class="mb-0">
+                    <i class="fas fa-clipboard-list me-2"></i>
+                    עדכוני התקדמות מפורטים
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('add_progress_note', tenant_id=user.tenant_id) }}" class="mb-4">
+                    <div class="mb-3">
+                        <label for="progress_note" class="form-label">הוסף עדכון התקדמות חדש:</label>
+                        <textarea class="form-control" id="progress_note" name="progress_note" rows="3" required
+                                  placeholder="תאר את ההתקדמות בפרויקט... (לדוגמה: סיימנו יציקת תקרה קומה 1, התחלנו עבודות חשמל)"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-warning">
+                        <i class="fas fa-plus me-2"></i>
+                        הוסף עדכון
+                    </button>
+                </form>
+                
+                {% if user.progress_notes %}
+                    <h6 class="border-bottom pb-2 mb-3">עדכונים קודמים:</h6>
+                    {% for note in user.progress_notes|reverse %}
+                        <div class="progress-note mb-3 p-3 border-start border-warning border-4 bg-light rounded">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <small class="text-muted">
+                                    <i class="fas fa-calendar me-1"></i>
+                                    {{ note.date }}
+                                </small>
+                            </div>
+                            <p class="mb-0">{{ note.content }}</p>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted text-center">
+                        <i class="fas fa-info-circle me-1"></i>
+                        אין עדכוני התקדמות עדיין. הוסף עדכון ראשון כדי שהלקוח יראה את ההתקדמות.
+                    </p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
         <div class="card">
             <div class="card-header">
                 <h5 class="mb-0">

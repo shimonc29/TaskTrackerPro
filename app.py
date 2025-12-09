@@ -411,6 +411,33 @@ def reply_message(tenant_id, message_index):
     
     return redirect(url_for('admin_tenant_detail', tenant_id=tenant_id))
 
+@app.route('/admin/add_progress_note/<int:tenant_id>', methods=['POST'])
+def add_progress_note(tenant_id):
+    """Add a detailed progress note to a project"""
+    if session.get('user_type') != 'contractor':
+        return redirect(url_for('admin_login'))
+    
+    note_content = request.form.get('progress_note')
+    if note_content:
+        data = load_data()
+        for i, project in enumerate(data['projects']):
+            if project['tenant_id'] == tenant_id and project['contractor_id'] == session.get('contractor_id'):
+                if 'progress_notes' not in data['projects'][i]:
+                    data['projects'][i]['progress_notes'] = []
+                
+                new_note = {
+                    'date': datetime.now().strftime("%Y-%m-%d %H:%M"),
+                    'content': note_content
+                }
+                data['projects'][i]['progress_notes'].append(new_note)
+                save_data(data)
+                flash('עדכון התקדמות נוסף בהצלחה!', 'success')
+                break
+    else:
+        flash('נא להזין תוכן עדכון', 'error')
+    
+    return redirect(url_for('admin_tenant_detail', tenant_id=tenant_id))
+
 @app.route('/admin/add_project', methods=['GET', 'POST'])
 def add_project():
     """Add new project for contractor"""
