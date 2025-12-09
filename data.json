@@ -1,7 +1,7 @@
 {
   "superadmin": {
     "username": "superadmin",
-    "password_hash": "scrypt:32768:8:1$ZZMv5EmdPm7YBdPu$6f413df9a8db46d9f742b2b0924c75e3a7ca0c3d23bd6175dda1eaea9162d1986f9b8b7a45c48ad5a1934364f0ca61db573c616da1de7f93dc0eb91b6b98b960"
+    "password_hash": "scrypt:32768:8:1$R0zaOGtwBVffUhU4$fe4b9c61c7667b9fd22eaab73d9bfbacdf86cfecf720dad249833ab56d2db4f4b8f7f5723b78ea975b20c14c946f8def7a9ae2b0003d19579208140471602ae4"
   },
   "contractors": [
     {
