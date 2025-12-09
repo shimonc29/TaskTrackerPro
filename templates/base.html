@@ -3,57 +3,500 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}מערכת ניהול חוויית דייר{% endblock %}</title>
+    <title>{% block title %}Real Estate Management{% endblock %}</title>
     
-    <!-- Bootstrap 5 RTL -->
+    <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
-    
-    <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
-    <!-- Custom CSS -->
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        :root {
+            --primary-dark: #1a1a1a;
+            --primary-light: #f8f8fb;
+            --accent-gold: #C0A062;
+            --accent-gold-dark: #8B7355;
+            --text-primary: #1f1f1f;
+            --text-secondary: #666;
+            --border-light: #eee;
+            --shadow-sm: 0 4px 15px rgba(0,0,0,0.04);
+            --shadow-md: 0 8px 25px rgba(0,0,0,0.08);
+            --radius-sm: 12px;
+            --radius-md: 16px;
+            --radius-lg: 20px;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Assistant', sans-serif;
+            background-color: var(--primary-light);
+            color: var(--text-primary);
+            line-height: 1.7;
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: rgba(255, 255, 255, 0.98) !important;
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-light);
+            padding: 15px 0;
+        }
+
+        .navbar-brand {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--primary-dark) !important;
+        }
+
+        .nav-link {
+            color: var(--text-secondary) !important;
+            font-weight: 500;
+            padding: 8px 16px !important;
+            border-radius: 30px;
+            transition: all 0.3s ease;
+        }
+
+        .nav-link:hover {
+            color: var(--primary-dark) !important;
+            background: rgba(0,0,0,0.03);
+        }
+
+        .nav-link.active {
+            color: white !important;
+            background: var(--primary-dark);
+        }
+
+        .btn-nav-primary {
+            background: var(--primary-dark);
+            color: white !important;
+            border-radius: 30px;
+            padding: 10px 24px !important;
+        }
+
+        .btn-nav-primary:hover {
+            background: #333;
+        }
+
+        main {
+            padding-top: 100px;
+            padding-bottom: 40px;
+            min-height: calc(100vh - 200px);
+        }
+
+        .page-header {
+            background: linear-gradient(135deg, #ffffff 0%, #f5f5f7 100%);
+            border-radius: var(--radius-lg);
+            padding: 40px;
+            margin-bottom: 30px;
+            border: 1px solid var(--border-light);
+        }
+
+        .page-header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 10px;
+        }
+
+        .page-header p {
+            color: var(--text-secondary);
+            margin-bottom: 0;
+        }
+
+        .card {
+            background: white;
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-sm);
+            transition: all 0.3s ease;
+            overflow: hidden;
+        }
+
+        .card:hover {
+            box-shadow: var(--shadow-md);
+        }
+
+        .card-header {
+            background: white;
+            border-bottom: 1px solid var(--border-light);
+            padding: 20px 25px;
+            font-weight: 600;
+        }
+
+        .card-header.bg-dark {
+            background: var(--primary-dark) !important;
+            color: white;
+        }
+
+        .card-header.bg-primary {
+            background: linear-gradient(135deg, var(--accent-gold), var(--accent-gold-dark)) !important;
+            border: none;
+        }
+
+        .card-header.bg-success {
+            background: linear-gradient(135deg, #2d8a5b, #236b47) !important;
+            border: none;
+        }
+
+        .card-header.bg-warning {
+            background: linear-gradient(135deg, var(--accent-gold), var(--accent-gold-dark)) !important;
+            border: none;
+            color: white !important;
+        }
+
+        .card-body {
+            padding: 25px;
+        }
+
+        .btn {
+            border-radius: 30px;
+            padding: 10px 24px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: var(--primary-dark);
+            border-color: var(--primary-dark);
+        }
+
+        .btn-primary:hover {
+            background: #333;
+            border-color: #333;
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: #2d8a5b;
+            border-color: #2d8a5b;
+        }
+
+        .btn-success:hover {
+            background: #236b47;
+            border-color: #236b47;
+            transform: translateY(-2px);
+        }
+
+        .btn-warning {
+            background: var(--accent-gold);
+            border-color: var(--accent-gold);
+            color: white;
+        }
+
+        .btn-warning:hover {
+            background: var(--accent-gold-dark);
+            border-color: var(--accent-gold-dark);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .btn-outline-primary {
+            color: var(--primary-dark);
+            border-color: var(--primary-dark);
+        }
+
+        .btn-outline-primary:hover {
+            background: var(--primary-dark);
+            color: white;
+        }
+
+        .btn-outline-danger:hover {
+            transform: translateY(-2px);
+        }
+
+        .form-control, .form-select {
+            border-radius: var(--radius-sm);
+            border: 1px solid #ddd;
+            padding: 12px 16px;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--accent-gold);
+            box-shadow: 0 0 0 3px rgba(192, 160, 98, 0.1);
+        }
+
+        .form-label {
+            font-weight: 500;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+
+        .alert {
+            border-radius: var(--radius-md);
+            border: none;
+            padding: 16px 20px;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .alert-danger {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .alert-info {
+            background: #e8f4fd;
+            color: #0c5460;
+        }
+
+        .badge {
+            border-radius: 20px;
+            padding: 6px 12px;
+            font-weight: 500;
+        }
+
+        .table {
+            border-radius: var(--radius-md);
+            overflow: hidden;
+        }
+
+        .table thead th {
+            background: var(--primary-light);
+            border-bottom: 2px solid var(--border-light);
+            font-weight: 600;
+            padding: 15px;
+        }
+
+        .table tbody td {
+            padding: 15px;
+            vertical-align: middle;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: var(--radius-md);
+            padding: 25px;
+            text-align: center;
+            border: 1px solid var(--border-light);
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .stat-card .stat-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--primary-dark);
+        }
+
+        .stat-card .stat-number span {
+            color: var(--accent-gold);
+        }
+
+        .stat-card .stat-label {
+            color: var(--text-secondary);
+            font-size: 1rem;
+        }
+
+        .progress {
+            height: 10px;
+            border-radius: 10px;
+            background: #eee;
+        }
+
+        .progress-bar {
+            background: linear-gradient(135deg, var(--accent-gold), var(--accent-gold-dark));
+            border-radius: 10px;
+        }
+
+        .timeline {
+            position: relative;
+            padding-right: 30px;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            right: 10px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: var(--border-light);
+        }
+
+        .timeline-item {
+            position: relative;
+            padding-bottom: 25px;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            right: -26px;
+            top: 5px;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: var(--accent-gold);
+            border: 3px solid white;
+            box-shadow: 0 0 0 2px var(--accent-gold);
+        }
+
+        .timeline-item.completed::before {
+            background: #2d8a5b;
+            box-shadow: 0 0 0 2px #2d8a5b;
+        }
+
+        .timeline-item.current::before {
+            background: var(--accent-gold);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 0 2px var(--accent-gold); }
+            50% { box-shadow: 0 0 0 6px rgba(192, 160, 98, 0.3); }
+        }
+
+        footer {
+            background: var(--primary-dark);
+            color: rgba(255,255,255,0.7);
+            padding: 30px 0;
+            text-align: center;
+        }
+
+        footer a {
+            color: var(--accent-gold);
+            text-decoration: none;
+        }
+
+        .photo-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .photo-card:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--shadow-md) !important;
+        }
+
+        .modal-content {
+            border-radius: var(--radius-lg);
+            border: none;
+        }
+
+        .modal-header {
+            border-bottom: 1px solid var(--border-light);
+            padding: 20px 25px;
+        }
+
+        .modal-footer {
+            border-top: 1px solid var(--border-light);
+            padding: 15px 25px;
+        }
+
+        .dropdown-menu {
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-light);
+            box-shadow: var(--shadow-md);
+        }
+
+        .dropdown-item {
+            padding: 10px 20px;
+            transition: background 0.2s;
+        }
+
+        .dropdown-item:hover {
+            background: var(--primary-light);
+        }
+
+        .list-group-item {
+            border: 1px solid var(--border-light);
+            padding: 15px 20px;
+        }
+
+        .list-group-item:first-child {
+            border-radius: var(--radius-md) var(--radius-md) 0 0;
+        }
+
+        .list-group-item:last-child {
+            border-radius: 0 0 var(--radius-md) var(--radius-md);
+        }
+
+        @media (max-width: 768px) {
+            .page-header {
+                padding: 25px;
+            }
+            
+            .page-header h1 {
+                font-size: 1.5rem;
+            }
+            
+            .card-body {
+                padding: 20px;
+            }
+            
+            .stat-card .stat-number {
+                font-size: 2rem;
+            }
+        }
+    </style>
 </head>
 <body>
-    <nav class="navbar navbar-expand-lg navbar-light fixed-top">
+    <nav class="navbar navbar-expand-lg fixed-top">
         <div class="container">
             <a class="navbar-brand" href="{{ url_for('index') }}">
                 <i class="fas fa-building me-2"></i>
-                מערכת ניהול דיירים
+                Real Estate Management
             </a>
             
-            <div class="navbar-nav ms-auto">
-                {% if session.user_type == 'tenant' %}
-                    <a class="nav-link" href="{{ url_for('tenant_dashboard') }}">
-                        <i class="fas fa-home me-1"></i>
-                        לוח בקרה
-                    </a>
-                    <a class="nav-link" href="{{ url_for('tenant_contact') }}">
-                        <i class="fas fa-envelope me-1"></i>
-                        צור קשר
-                    </a>
-                {% elif session.user_type == 'admin' %}
-                    <a class="nav-link" href="{{ url_for('admin_dashboard') }}">
-                        <i class="fas fa-users me-1"></i>
-                        ניהול דיירים
-                    </a>
-                {% endif %}
-                
-                {% if session.user_type %}
-                    <a class="nav-link" href="{{ url_for('logout') }}">
-                        <i class="fas fa-sign-out-alt me-1"></i>
-                        התנתק
-                    </a>
-                {% endif %}
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <div class="navbar-nav ms-auto">
+                    {% if session.user_type == 'tenant' %}
+                        <a class="nav-link" href="{{ url_for('tenant_dashboard') }}">
+                            <i class="fas fa-home me-1"></i>
+                            לוח בקרה
+                        </a>
+                        <a class="nav-link" href="{{ url_for('tenant_photos') }}">
+                            <i class="fas fa-camera me-1"></i>
+                            תמונות
+                        </a>
+                        <a class="nav-link" href="{{ url_for('tenant_contact') }}">
+                            <i class="fas fa-envelope me-1"></i>
+                            צור קשר
+                        </a>
+                    {% elif session.user_type == 'contractor' %}
+                        <a class="nav-link" href="{{ url_for('admin_dashboard') }}">
+                            <i class="fas fa-chart-line me-1"></i>
+                            דשבורד
+                        </a>
+                    {% elif session.user_type == 'superadmin' %}
+                        <a class="nav-link" href="{{ url_for('superadmin_dashboard') }}">
+                            <i class="fas fa-shield-alt me-1"></i>
+                            ניהול מערכת
+                        </a>
+                    {% endif %}
+                    
+                    {% if session.user_type %}
+                        <a class="nav-link btn-nav-primary ms-2" href="{{ url_for('logout') }}">
+                            <i class="fas fa-sign-out-alt me-1"></i>
+                            התנתק
+                        </a>
+                    {% endif %}
+                </div>
             </div>
         </div>
     </nav>
 
-    <main class="container" style="padding-top: 100px; padding-bottom: 2rem;">
+    <main class="container">
         {% with messages = get_flashed_messages(with_categories=true) %}
             {% if messages %}
                 {% for category, message in messages %}
                     <div class="alert alert-{{ 'danger' if category == 'error' else 'success' if category == 'success' else 'info' }} alert-dismissible fade show" role="alert">
+                        <i class="fas fa-{{ 'exclamation-circle' if category == 'error' else 'check-circle' if category == 'success' else 'info-circle' }} me-2"></i>
                         {{ message }}
                         <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
                     </div>
@@ -64,19 +507,16 @@
         {% block content %}{% endblock %}
     </main>
 
-    <footer class="bg-light mt-5 py-4">
-        <div class="container text-center">
-            <p class="mb-0 text-muted">
+    <footer>
+        <div class="container">
+            <p class="mb-0">
                 <i class="fas fa-copyright me-1"></i>
-                2025 מערכת ניהול חוויית דייר
+                2025 Real Estate Management – כל הזכויות שמורות
             </p>
         </div>
     </footer>
 
-    <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    
-    <!-- Custom JS -->
-    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block scripts %}{% endblock %}
 </body>
 </html>

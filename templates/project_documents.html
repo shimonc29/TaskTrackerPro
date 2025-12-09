@@ -3,113 +3,126 @@
 {% block title %}מסמכים - {{ project.name }}{% endblock %}
 
 {% block content %}
-<div class="row">
-    <div class="col-12">
-        <div class="card shadow">
-            <div class="card-header bg-info text-white d-flex justify-content-between align-items-center">
-                <h4 class="mb-0">
-                    <i class="fas fa-folder me-2"></i>
-                    מסמכים - {{ project.name }}
-                </h4>
-                <a href="{{ url_for('upload_document', tenant_id=tenant_id) }}" class="btn btn-light btn-sm">
-                    <i class="fas fa-upload me-2"></i>
-                    העלה מסמך
-                </a>
-            </div>
-            <div class="card-body">
-                {% if documents %}
-                    <div class="table-responsive">
-                        <table class="table table-striped">
-                            <thead>
-                                <tr>
-                                    <th>שם הקובץ</th>
-                                    <th>קטגוריה</th>
-                                    <th>תיאור</th>
-                                    <th>גודל</th>
-                                    <th>הועלה על ידי</th>
-                                    <th>תאריך</th>
-                                    <th>פעולות</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {% for document in documents %}
-                                <tr>
-                                    <td>
-                                        <i class="fas fa-file-{{ 'pdf' if document.file_type == 'pdf' else 'word' if document.file_type in ['doc', 'docx'] else 'excel' if document.file_type in ['xls', 'xlsx'] else 'powerpoint' if document.file_type in ['ppt', 'pptx'] else 'image' if document.file_type in ['jpg', 'jpeg', 'png', 'gif'] else 'alt' }} me-2"></i>
-                                        {{ document.original_filename }}
-                                    </td>
-                                    <td>
-                                        <span class="badge bg-{% if document.category == 'חוזה' %}success{% elif document.category == 'הצעת מחיר' %}primary{% elif document.category == 'אישור' %}warning{% elif document.category == 'תוכנית' %}info{% else %}secondary{% endif %}">
-                                            {{ document.category }}
-                                        </span>
-                                    </td>
-                                    <td>{{ document.description or '-' }}</td>
-                                    <td>
-                                        {% if document.file_size < 1024 %}
-                                            {{ document.file_size }} B
-                                        {% elif document.file_size < 1024 * 1024 %}
-                                            {{ (document.file_size / 1024) | round(1) }} KB
-                                        {% else %}
-                                            {{ (document.file_size / (1024 * 1024)) | round(1) }} MB
-                                        {% endif %}
-                                    </td>
-                                    <td>
-                                        {% if document.uploaded_by == 'contractor' %}
-                                            <span class="badge bg-primary">קבלן</span>
-                                        {% else %}
-                                            <span class="badge bg-success">לקוח</span>
-                                        {% endif %}
-                                    </td>
-                                    <td>{{ document.uploaded_at[:10] }}</td>
-                                    <td>
-                                        <div class="btn-group" role="group">
-                                            <a href="{{ url_for('download_document', document_id=document.id) }}" class="btn btn-sm btn-outline-primary" title="הורד">
-                                                <i class="fas fa-download"></i>
-                                            </a>
-                                            <a href="{{ url_for('delete_document', document_id=document.id) }}" class="btn btn-sm btn-outline-danger" title="מחק" onclick="return confirm('האם אתה בטוח שברצונך למחוק את המסמך?')">
-                                                <i class="fas fa-trash"></i>
-                                            </a>
-                                        </div>
-                                    </td>
-                                </tr>
-                                {% endfor %}
-                            </tbody>
-                        </table>
-                    </div>
-                {% else %}
-                    <div class="text-center py-5">
-                        <i class="fas fa-folder-open fa-3x text-muted mb-3"></i>
-                        <h5 class="text-muted">אין מסמכים בתיק</h5>
-                        <p class="text-muted">לחץ על "העלה מסמך" כדי להתחיל</p>
-                        <a href="{{ url_for('upload_document', tenant_id=tenant_id) }}" class="btn btn-primary">
-                            <i class="fas fa-upload me-2"></i>
-                            העלה מסמך ראשון
-                        </a>
-                    </div>
-                {% endif %}
-            </div>
-            <div class="card-footer">
-                <div class="d-flex justify-content-between">
-                    <small class="text-muted">
-                        <i class="fas fa-info-circle me-1"></i>
-                        סך כל מסמכים: {{ documents|length }}
-                    </small>
-                    <div>
-                        {% if session.user_type == 'tenant' %}
-                            <a href="{{ url_for('tenant_dashboard') }}" class="btn btn-outline-secondary btn-sm">
-                                <i class="fas fa-arrow-right me-1"></i>
-                                חזור לדף הבית
-                            </a>
-                        {% else %}
-                            <a href="{{ url_for('admin_tenant_detail', tenant_id=tenant_id) }}" class="btn btn-outline-secondary btn-sm">
-                                <i class="fas fa-arrow-right me-1"></i>
-                                חזור לפרטי פרויקט
-                            </a>
-                        {% endif %}
-                    </div>
-                </div>
-            </div>
+<div class="page-header">
+    <div class="row align-items-center">
+        <div class="col-md-8">
+            <h1><i class="fas fa-folder-open me-3"></i>מסמכים</h1>
+            <p>{{ project.name }} - כל המסמכים של הפרויקט</p>
+        </div>
+        <div class="col-md-4 text-md-end">
+            <a href="{{ url_for('upload_document', tenant_id=tenant_id) }}" class="btn btn-primary">
+                <i class="fas fa-upload me-2"></i>
+                העלה מסמך
+            </a>
         </div>
     </div>
+</div>
+
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">
+            <i class="fas fa-file-alt me-2"></i>
+            רשימת מסמכים ({{ documents|length }})
+        </h5>
+    </div>
+    <div class="card-body p-0">
+        {% if documents %}
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>שם הקובץ</th>
+                            <th>קטגוריה</th>
+                            <th>תיאור</th>
+                            <th>גודל</th>
+                            <th>הועלה ע"י</th>
+                            <th>תאריך</th>
+                            <th style="width: 120px;">פעולות</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for document in documents %}
+                        <tr>
+                            <td>
+                                <i class="fas fa-file-{{ 'pdf text-danger' if document.file_type == 'pdf' else 'word text-primary' if document.file_type in ['doc', 'docx'] else 'excel text-success' if document.file_type in ['xls', 'xlsx'] else 'powerpoint text-warning' if document.file_type in ['ppt', 'pptx'] else 'image text-info' if document.file_type in ['jpg', 'jpeg', 'png', 'gif'] else 'alt text-secondary' }} me-2"></i>
+                                <strong>{{ document.original_filename }}</strong>
+                            </td>
+                            <td>
+                                <span class="badge bg-{% if document.category == 'חוזה' %}success{% elif document.category == 'הצעת מחיר' %}primary{% elif document.category == 'אישור' %}warning text-dark{% elif document.category == 'תוכנית' %}info{% else %}secondary{% endif %}">
+                                    {{ document.category }}
+                                </span>
+                            </td>
+                            <td>
+                                <small class="text-muted">{{ document.description or '-' }}</small>
+                            </td>
+                            <td>
+                                <small>
+                                {% if document.file_size < 1024 %}
+                                    {{ document.file_size }} B
+                                {% elif document.file_size < 1024 * 1024 %}
+                                    {{ (document.file_size / 1024) | round(1) }} KB
+                                {% else %}
+                                    {{ (document.file_size / (1024 * 1024)) | round(1) }} MB
+                                {% endif %}
+                                </small>
+                            </td>
+                            <td>
+                                {% if document.uploaded_by == 'contractor' %}
+                                    <span class="badge bg-dark">קבלן</span>
+                                {% else %}
+                                    <span class="badge bg-primary">לקוח</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <small>{{ document.uploaded_at[:10] }}</small>
+                            </td>
+                            <td>
+                                <div class="btn-group">
+                                    <a href="{{ url_for('download_document', document_id=document.id) }}" class="btn btn-sm btn-success" title="הורד">
+                                        <i class="fas fa-download"></i>
+                                    </a>
+                                    <a href="{{ url_for('delete_document', document_id=document.id) }}" class="btn btn-sm btn-outline-danger" title="מחק" onclick="return confirm('האם למחוק את המסמך?')">
+                                        <i class="fas fa-trash"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="text-center py-5">
+                <i class="fas fa-folder-open fa-4x text-muted mb-3"></i>
+                <h5 class="text-muted">אין מסמכים עדיין</h5>
+                <p class="text-muted mb-3">התחל להעלות מסמכים לפרויקט</p>
+                <a href="{{ url_for('upload_document', tenant_id=tenant_id) }}" class="btn btn-primary">
+                    <i class="fas fa-upload me-2"></i>
+                    העלה מסמך ראשון
+                </a>
+            </div>
+        {% endif %}
+    </div>
+    {% if documents %}
+    <div class="card-footer">
+        <div class="d-flex justify-content-between align-items-center">
+            <small class="text-muted">
+                <i class="fas fa-file me-1"></i>
+                סך הכל {{ documents|length }} מסמכים
+            </small>
+            {% if session.user_type == 'tenant' %}
+                <a href="{{ url_for('tenant_dashboard') }}" class="btn btn-outline-primary btn-sm">
+                    <i class="fas fa-arrow-right me-1"></i>
+                    חזור לדשבורד
+                </a>
+            {% else %}
+                <a href="{{ url_for('admin_tenant_detail', tenant_id=tenant_id) }}" class="btn btn-outline-primary btn-sm">
+                    <i class="fas fa-arrow-right me-1"></i>
+                    חזור לפרויקט
+                </a>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
 </div>
 {% endblock %}

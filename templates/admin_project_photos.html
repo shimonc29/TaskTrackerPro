@@ -3,36 +3,28 @@
 {% block title %}תמונות התקדמות - {{ project.name }}{% endblock %}
 
 {% block content %}
-<div class="row">
-    <div class="col-12">
-        <div class="card mb-4">
-            <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
-                <h4 class="mb-0">
-                    <i class="fas fa-camera me-2"></i>
-                    תמונות התקדמות - {{ project.name }}
-                </h4>
-                <a href="{{ url_for('admin_tenant_detail', tenant_id=tenant_id) }}" class="btn btn-light btn-sm">
-                    <i class="fas fa-arrow-right me-1"></i>
-                    חזור לפרויקט
-                </a>
-            </div>
-            <div class="card-body">
-                <p class="text-muted mb-0">
-                    <i class="fas fa-map-marker-alt me-1"></i>
-                    {{ project.project_address }}
-                </p>
-            </div>
+<div class="page-header">
+    <div class="row align-items-center">
+        <div class="col-md-8">
+            <h1><i class="fas fa-camera me-3"></i>תמונות התקדמות</h1>
+            <p>{{ project.name }} - {{ project.project_address }}</p>
+        </div>
+        <div class="col-md-4 text-md-end">
+            <a href="{{ url_for('admin_tenant_detail', tenant_id=tenant_id) }}" class="btn btn-outline-primary">
+                <i class="fas fa-arrow-right me-1"></i>
+                חזור לפרויקט
+            </a>
         </div>
     </div>
 </div>
 
 <div class="row">
-    <div class="col-lg-4">
-        <div class="card mb-4">
+    <div class="col-lg-4 mb-4">
+        <div class="card">
             <div class="card-header bg-success text-white">
                 <h5 class="mb-0">
-                    <i class="fas fa-upload me-2"></i>
-                    העלה תמונה מהשטח
+                    <i class="fas fa-cloud-upload-alt me-2"></i>
+                    העלה תמונה חדשה
                 </h5>
             </div>
             <div class="card-body">
@@ -40,7 +32,7 @@
                     <div class="mb-3">
                         <label for="photo" class="form-label">בחר תמונה:</label>
                         <input type="file" class="form-control" id="photo" name="photo" accept="image/*" required>
-                        <small class="text-muted">פורמטים נתמכים: JPG, PNG, GIF, WebP</small>
+                        <div class="form-text">פורמטים: JPG, PNG, GIF, WebP</div>
                     </div>
                     
                     <div class="mb-3">
@@ -55,17 +47,17 @@
                     
                     <div class="mb-3">
                         <label for="taken_at" class="form-label">תאריך צילום:</label>
-                        <input type="date" class="form-control" id="taken_at" name="taken_at" value="{{ now().strftime('%Y-%m-%d') if now else '' }}">
+                        <input type="date" class="form-control" id="taken_at" name="taken_at">
                     </div>
                     
                     <div class="mb-3">
                         <label for="caption" class="form-label">תיאור קצר:</label>
                         <textarea class="form-control" id="caption" name="caption" rows="2" 
-                                  placeholder="לדוגמה: יציקת תקרה קומה 1, התחלת עבודות אינסטלציה..."></textarea>
+                                  placeholder="יציקת תקרה, עבודות אינסטלציה..."></textarea>
                     </div>
                     
                     <button type="submit" class="btn btn-success w-100">
-                        <i class="fas fa-cloud-upload-alt me-2"></i>
+                        <i class="fas fa-upload me-2"></i>
                         העלה תמונה
                     </button>
                 </form>
@@ -73,22 +65,23 @@
         </div>
     </div>
     
-    <div class="col-lg-8">
+    <div class="col-lg-8 mb-4">
         <div class="card">
-            <div class="card-header">
+            <div class="card-header d-flex justify-content-between align-items-center">
                 <h5 class="mb-0">
                     <i class="fas fa-images me-2"></i>
-                    גלריית תמונות ({{ photos|length }} תמונות)
+                    גלריית תמונות
                 </h5>
+                <span class="badge bg-primary">{{ photos|length }} תמונות</span>
             </div>
             <div class="card-body">
                 {% if photos %}
                     <div class="row">
                         {% for photo in photos %}
                             <div class="col-md-6 col-lg-4 mb-4">
-                                <div class="card h-100 shadow-sm">
+                                <div class="card h-100 photo-card">
                                     <img src="{{ photo.image_url }}" class="card-img-top" alt="{{ photo.caption }}" 
-                                         style="height: 200px; object-fit: cover; cursor: pointer;"
+                                         style="height: 180px; object-fit: cover; cursor: pointer;"
                                          onclick="openPhotoModal('{{ photo.image_url }}', '{{ photo.caption }}', '{{ photo.stage }}', '{{ photo.taken_at }}')">
                                     <div class="card-body p-2">
                                         <span class="badge bg-primary mb-1">{{ photo.stage }}</span>
@@ -114,7 +107,7 @@
                     <div class="text-center py-5">
                         <i class="fas fa-camera fa-4x text-muted mb-3"></i>
                         <h5 class="text-muted">אין תמונות עדיין</h5>
-                        <p class="text-muted">העלה את התמונה הראשונה מהשטח כדי שהלקוח יראה את ההתקדמות</p>
+                        <p class="text-muted">העלה תמונה ראשונה מהשטח כדי שהלקוח יראה את ההתקדמות</p>
                     </div>
                 {% endif %}
             </div>
@@ -124,19 +117,23 @@
 
 <div class="modal fade" id="photoModal" tabindex="-1">
     <div class="modal-dialog modal-lg modal-dialog-centered">
-        <div class="modal-content">
+        <div class="modal-content" style="border-radius: 20px; overflow: hidden;">
             <div class="modal-header">
                 <h5 class="modal-title" id="photoModalTitle"></h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
-            <div class="modal-body text-center">
-                <img id="modalPhoto" src="" class="img-fluid rounded" style="max-height: 70vh;">
-                <p id="modalCaption" class="mt-3 mb-0"></p>
+            <div class="modal-body text-center p-0" style="background: #1a1a1a;">
+                <img id="modalPhoto" src="" class="img-fluid" style="max-height: 70vh;">
+            </div>
+            <div class="modal-footer">
+                <p id="modalCaption" class="mb-0"></p>
             </div>
         </div>
     </div>
 </div>
+{% endblock %}
 
+{% block scripts %}
 <script>
 function openPhotoModal(url, caption, stage, date) {
     document.getElementById('modalPhoto').src = url;

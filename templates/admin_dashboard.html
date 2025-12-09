@@ -1,124 +1,161 @@
 {% extends "base.html" %}
 
-{% block title %}לוח ניהול - מנהל{% endblock %}
+{% block title %}לוח ניהול - {{ contractor.company_name if contractor else 'מנהל' }}{% endblock %}
 
 {% block content %}
-<div class="row">
-    <div class="col-12">
-        <div class="card mb-4">
-            <div class="card-header bg-dark text-white">
-                <h4 class="mb-0">
-                    <i class="fas fa-building me-2"></i>
-                    לוח ניהול פרויקטים
-                </h4>
-            </div>
-            <div class="card-body">
-                <div class="row">
-                    <div class="col-md-3">
-                        <div class="card text-center bg-primary text-white">
-                            <div class="card-body">
-                                <i class="fas fa-home fa-2x mb-2"></i>
-                                <h5>{{ users|length }}</h5>
-                                <p class="mb-0">סה"כ פרויקטים</p>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-md-3">
-                        <div class="card text-center bg-warning text-white">
-                            <div class="card-body">
-                                <i class="fas fa-envelope fa-2x mb-2"></i>
-                                <h5>{{ users|sum(attribute='pending_messages') }}</h5>
-                                <p class="mb-0">פניות ממתינות</p>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-md-3">
-                        <div class="card text-center bg-success text-white">
-                            <div class="card-body">
-                                <i class="fas fa-check-circle fa-2x mb-2"></i>
-                                <h5>{{ users|selectattr('status', 'equalto', 'מסירה')|list|length }}</h5>
-                                <p class="mb-0">פרויקטים שנמסרו</p>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-md-3">
-                        <div class="card text-center bg-info text-white">
-                            <div class="card-body">
-                                <i class="fas fa-hammer fa-2x mb-2"></i>
-                                <h5>{{ users|selectattr('status', 'ne', 'מסירה')|list|length }}</h5>
-                                <p class="mb-0">בבנייה</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
+<div class="page-header">
+    <div class="row align-items-center">
+        <div class="col-md-8">
+            <h1><i class="fas fa-chart-line me-3"></i>לוח ניהול פרויקטים</h1>
+            <p>{{ contractor.company_name if contractor else 'ברוכים הבאים למערכת הניהול' }}</p>
+        </div>
+        <div class="col-md-4 text-md-end">
+            <a href="{{ url_for('add_project') }}" class="btn btn-primary btn-lg">
+                <i class="fas fa-plus me-2"></i>
+                פרויקט חדש
+            </a>
         </div>
     </div>
 </div>
 
-<div class="row">
+<div class="row mb-4">
+    <div class="col-lg-3 col-md-6 mb-3">
+        <div class="stat-card">
+            <div class="stat-number">{{ users|length }}<span>+</span></div>
+            <div class="stat-label">סה"כ פרויקטים</div>
+        </div>
+    </div>
+    <div class="col-lg-3 col-md-6 mb-3">
+        <div class="stat-card">
+            <div class="stat-number" style="color: var(--accent-gold);">{{ users|sum(attribute='pending_messages') }}</div>
+            <div class="stat-label">פניות ממתינות</div>
+        </div>
+    </div>
+    <div class="col-lg-3 col-md-6 mb-3">
+        <div class="stat-card">
+            <div class="stat-number" style="color: #2d8a5b;">{{ users|selectattr('status', 'equalto', 'מסירה')|list|length }}</div>
+            <div class="stat-label">פרויקטים שנמסרו</div>
+        </div>
+    </div>
+    <div class="col-lg-3 col-md-6 mb-3">
+        <div class="stat-card">
+            <div class="stat-number">{{ users|selectattr('status', 'ne', 'מסירה')|list|length }}</div>
+            <div class="stat-label">בבנייה פעילה</div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
     <div class="col-12">
-        <div class="card">
-            <div class="card-header d-flex justify-content-between align-items-center">
-                <h5 class="mb-0">
-                    <i class="fas fa-list me-2"></i>
-                    רשימת פרויקטים
-                </h5>
-                <a href="{{ url_for('add_project') }}" class="btn btn-primary">
-                    <i class="fas fa-plus me-2"></i>
-                    הוספת פרויקט חדש
-                </a>
-            </div>
-            <div class="card-body">
-                <div class="table-responsive">
-                    <table class="table table-striped">
-                        <thead>
-                            <tr>
-                                <th>מספר דייר</th>
-                                <th>שם הפרויקט</th>
-                                <th>שם הלקוח</th>
-                                <th>כתובת</th>
-                                <th>שלב נוכחי</th>
-                                <th>פניות ממתינות</th>
-                                <th>מסמכים</th>
-                                <th>מסירה משוערת</th>
-                                <th>פעולות</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {% for user in users %}
-                            <tr>
-                                <td>{{ user.tenant_id }}</td>
-                                <td>{{ user.project_name if user.project_name else 'פרויקט' }}</td>
-                                <td>{{ user.name }}</td>
-                                <td>{{ user.project_address }}</td>
-                                <td>
-                                    <span class="badge bg-primary">{{ user.status }}</span>
-                                </td>
-                                <td>
-                                    {% if user.pending_messages > 0 %}
-                                        <span class="badge bg-warning">{{ user.pending_messages }}</span>
-                                    {% else %}
-                                        <span class="badge bg-success">0</span>
-                                    {% endif %}
-                                </td>
-                                <td>
-                                    <span class="badge bg-info">{{ user.documents_count|default(0) }}</span>
-                                </td>
-                                <td>{{ user.estimated_completion }}</td>
-                                <td>
-                                    <a href="{{ url_for('admin_tenant_detail', tenant_id=user.tenant_id) }}" 
-                                       class="btn btn-sm btn-primary">
-                                        <i class="fas fa-eye me-1"></i>
-                                        צפה
-                                    </a>
-                                </td>
-                            </tr>
-                            {% endfor %}
-                        </tbody>
-                    </table>
-                </div>
-            </div>
+        <div class="d-flex gap-2 flex-wrap">
+            <a href="{{ url_for('manage_phases') }}" class="btn btn-outline-primary">
+                <i class="fas fa-tasks me-2"></i>
+                ניהול שלבי בנייה
+            </a>
+            <a href="{{ url_for('contractor_settings') }}" class="btn btn-outline-primary">
+                <i class="fas fa-cog me-2"></i>
+                הגדרות
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">
+            <i class="fas fa-list me-2"></i>
+            רשימת פרויקטים
+        </h5>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th style="width: 80px;">מספר</th>
+                        <th>שם הפרויקט</th>
+                        <th>לקוח</th>
+                        <th>כתובת</th>
+                        <th>שלב נוכחי</th>
+                        <th style="width: 100px;">פניות</th>
+                        <th style="width: 100px;">מסמכים</th>
+                        <th>מסירה</th>
+                        <th style="width: 150px;">פעולות</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in users %}
+                    <tr>
+                        <td>
+                            <span class="badge bg-dark">{{ user.tenant_id }}</span>
+                        </td>
+                        <td>
+                            <strong>{{ user.project_name if user.project_name else 'פרויקט' }}</strong>
+                        </td>
+                        <td>{{ user.name }}</td>
+                        <td>
+                            <small class="text-muted">
+                                <i class="fas fa-map-marker-alt me-1"></i>
+                                {{ user.project_address }}
+                            </small>
+                        </td>
+                        <td>
+                            <span class="badge bg-primary">{{ user.status }}</span>
+                        </td>
+                        <td>
+                            {% if user.pending_messages > 0 %}
+                                <span class="badge bg-warning">
+                                    <i class="fas fa-envelope me-1"></i>
+                                    {{ user.pending_messages }}
+                                </span>
+                            {% else %}
+                                <span class="badge bg-success">
+                                    <i class="fas fa-check me-1"></i>
+                                    0
+                                </span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <span class="badge bg-secondary">
+                                <i class="fas fa-file me-1"></i>
+                                {{ user.documents_count|default(0) }}
+                            </span>
+                        </td>
+                        <td>
+                            <small>{{ user.estimated_completion }}</small>
+                        </td>
+                        <td>
+                            <div class="btn-group">
+                                <a href="{{ url_for('admin_tenant_detail', tenant_id=user.tenant_id) }}" 
+                                   class="btn btn-sm btn-primary">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                                <a href="{{ url_for('admin_project_photos', tenant_id=user.tenant_id) }}" 
+                                   class="btn btn-sm btn-warning">
+                                    <i class="fas fa-camera"></i>
+                                </a>
+                                <a href="{{ url_for('update_status', tenant_id=user.tenant_id) }}" 
+                                   class="btn btn-sm btn-success">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="9" class="text-center py-5">
+                            <i class="fas fa-folder-open fa-4x text-muted mb-3"></i>
+                            <h5 class="text-muted">אין פרויקטים עדיין</h5>
+                            <p class="text-muted mb-3">התחל להוסיף פרויקטים ולנהל את הלקוחות שלך</p>
+                            <a href="{{ url_for('add_project') }}" class="btn btn-primary">
+                                <i class="fas fa-plus me-2"></i>
+                                הוסף פרויקט ראשון
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
         </div>
     </div>
 </div>

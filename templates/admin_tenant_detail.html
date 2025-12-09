@@ -1,62 +1,76 @@
 {% extends "base.html" %}
 
-{% block title %}ניהול דייר - {{ user.name }}{% endblock %}
+{% block title %}ניהול פרויקט - {{ user.name }}{% endblock %}
 
 {% block content %}
-<div class="row">
+<div class="page-header">
+    <div class="row align-items-center">
+        <div class="col-md-8">
+            <h1><i class="fas fa-project-diagram me-3"></i>{{ user.name }}</h1>
+            <p><i class="fas fa-map-marker-alt me-1"></i> {{ user.project_address }}</p>
+        </div>
+        <div class="col-md-4 text-md-end">
+            <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline-primary">
+                <i class="fas fa-arrow-right me-1"></i>
+                חזור לרשימה
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-lg-3 col-md-6 mb-3">
+        <div class="stat-card">
+            <div class="stat-number"><span><i class="fas fa-hashtag"></i></span></div>
+            <div class="stat-label">מספר לקוח: {{ user.tenant_id }}</div>
+        </div>
+    </div>
+    <div class="col-lg-3 col-md-6 mb-3">
+        <div class="stat-card">
+            <div class="stat-number"><span><i class="fas fa-hard-hat"></i></span></div>
+            <div class="stat-label">{{ user.status }}</div>
+        </div>
+    </div>
+    <div class="col-lg-3 col-md-6 mb-3">
+        <div class="stat-card">
+            <div class="stat-number"><span><i class="fas fa-calendar"></i></span></div>
+            <div class="stat-label">מסירה: {{ user.estimated_completion }}</div>
+        </div>
+    </div>
+    <div class="col-lg-3 col-md-6 mb-3">
+        <div class="stat-card">
+            <div class="stat-number"><span><i class="fas fa-phone"></i></span></div>
+            <div class="stat-label">{{ user.phone }}</div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
     <div class="col-12">
-        <div class="card mb-4">
-            <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
-                <h4 class="mb-0">
-                    <i class="fas fa-user me-2"></i>
-                    {{ user.name }}
-                </h4>
-                <a href="{{ url_for('admin_dashboard') }}" class="btn btn-light btn-sm">
-                    <i class="fas fa-arrow-right me-1"></i>
-                    חזור לרשימה
-                </a>
-            </div>
-            <div class="card-body">
-                <div class="row">
-                    <div class="col-md-4">
-                        <h6><i class="fas fa-map-marker-alt me-2"></i>כתובת:</h6>
-                        <p>{{ user.project_address }}</p>
-                    </div>
-                    <div class="col-md-4">
-                        <h6><i class="fas fa-phone me-2"></i>טלפון:</h6>
-                        <p>{{ user.phone }}</p>
-                    </div>
-                    <div class="col-md-4">
-                        <h6><i class="fas fa-envelope me-2"></i>אימייל:</h6>
-                        <p>{{ user.email }}</p>
-                    </div>
-                </div>
-                <div class="row mt-3">
-                    <div class="col-12">
-                        <div class="d-flex gap-2 flex-wrap">
-                            <a href="{{ url_for('admin_project_photos', tenant_id=user.tenant_id) }}" class="btn btn-warning">
-                                <i class="fas fa-camera me-2"></i>
-                                תמונות התקדמות
-                            </a>
-                            <a href="{{ url_for('project_documents', tenant_id=user.tenant_id) }}" class="btn btn-success">
-                                <i class="fas fa-folder me-2"></i>
-                                מסמכים
-                            </a>
-                        </div>
-                    </div>
-                </div>
-            </div>
+        <div class="d-flex gap-2 flex-wrap">
+            <a href="{{ url_for('admin_project_photos', tenant_id=user.tenant_id) }}" class="btn btn-warning btn-lg">
+                <i class="fas fa-camera me-2"></i>
+                תמונות התקדמות
+            </a>
+            <a href="{{ url_for('project_documents', tenant_id=user.tenant_id) }}" class="btn btn-success btn-lg">
+                <i class="fas fa-folder-open me-2"></i>
+                מסמכים
+            </a>
+            <a href="{{ url_for('upload_document', tenant_id=user.tenant_id) }}" class="btn btn-primary btn-lg">
+                <i class="fas fa-upload me-2"></i>
+                העלה מסמך
+            </a>
         </div>
     </div>
 </div>
 
 <div class="row">
-    <div class="col-md-6">
-        <div class="card mb-4">
+    <div class="col-lg-6 mb-4">
+        <div class="card h-100">
             <div class="card-header bg-success text-white">
                 <h5 class="mb-0">
                     <i class="fas fa-tasks me-2"></i>
-                    עדכון סטטוס בניה
+                    עדכון סטטוס בנייה
                 </h5>
             </div>
             <div class="card-body">
@@ -80,29 +94,38 @@
         </div>
     </div>
     
-    <div class="col-md-6">
-        <div class="card mb-4">
-            <div class="card-header bg-info text-white">
+    <div class="col-lg-6 mb-4">
+        <div class="card h-100">
+            <div class="card-header">
                 <h5 class="mb-0">
                     <i class="fas fa-info-circle me-2"></i>
-                    פרטי פרויקט
+                    פרטי לקוח
                 </h5>
             </div>
             <div class="card-body">
-                <p><strong>שלב נוכחי:</strong> 
-                    <span class="badge bg-primary">{{ user.status }}</span>
-                </p>
-                <p><strong>תאריך מסירה משוער:</strong> {{ user.estimated_completion }}</p>
-                <p><strong>איש קשר:</strong> {{ user.contractor_contact }}</p>
+                <div class="row">
+                    <div class="col-6 mb-3">
+                        <strong>אימייל:</strong>
+                        <p class="text-muted mb-0">{{ user.email }}</p>
+                    </div>
+                    <div class="col-6 mb-3">
+                        <strong>טלפון:</strong>
+                        <p class="text-muted mb-0">{{ user.phone }}</p>
+                    </div>
+                    <div class="col-12">
+                        <strong>איש קשר מהחברה:</strong>
+                        <p class="text-muted mb-0">{{ user.contractor_contact }}</p>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
 </div>
 
 <div class="row">
-    <div class="col-12">
-        <div class="card mb-4">
-            <div class="card-header bg-warning text-dark">
+    <div class="col-12 mb-4">
+        <div class="card">
+            <div class="card-header bg-warning text-white">
                 <h5 class="mb-0">
                     <i class="fas fa-clipboard-list me-2"></i>
                     עדכוני התקדמות מפורטים
@@ -124,7 +147,7 @@
                 {% if user.progress_notes %}
                     <h6 class="border-bottom pb-2 mb-3">עדכונים קודמים:</h6>
                     {% for note in user.progress_notes|reverse %}
-                        <div class="progress-note mb-3 p-3 border-start border-warning border-4 bg-light rounded">
+                        <div class="mb-3 p-3 border-start border-warning border-4 bg-light rounded">
                             <div class="d-flex justify-content-between align-items-start mb-2">
                                 <small class="text-muted">
                                     <i class="fas fa-calendar me-1"></i>
@@ -135,10 +158,10 @@
                         </div>
                     {% endfor %}
                 {% else %}
-                    <p class="text-muted text-center">
-                        <i class="fas fa-info-circle me-1"></i>
-                        אין עדכוני התקדמות עדיין. הוסף עדכון ראשון כדי שהלקוח יראה את ההתקדמות.
-                    </p>
+                    <div class="text-center py-3 text-muted">
+                        <i class="fas fa-info-circle fa-2x mb-2"></i>
+                        <p class="mb-0">אין עדכוני התקדמות עדיין. הוסף עדכון ראשון כדי שהלקוח יראה את ההתקדמות.</p>
+                    </div>
                 {% endif %}
             </div>
         </div>
@@ -148,17 +171,20 @@
 <div class="row">
     <div class="col-12">
         <div class="card">
-            <div class="card-header">
+            <div class="card-header d-flex justify-content-between align-items-center">
                 <h5 class="mb-0">
                     <i class="fas fa-comments me-2"></i>
-                    פניות הדייר
+                    פניות הלקוח
                 </h5>
+                {% if user.messages %}
+                    <span class="badge bg-primary">{{ user.messages|length }} פניות</span>
+                {% endif %}
             </div>
             <div class="card-body">
                 {% if user.messages %}
                     {% for message in user.messages %}
-                        <div class="message-item mb-4 p-3 border rounded">
-                            <div class="d-flex justify-content-between align-items-start mb-2">
+                        <div class="mb-4 p-4 border rounded">
+                            <div class="d-flex justify-content-between align-items-start mb-3">
                                 <small class="text-muted">
                                     <i class="fas fa-calendar me-1"></i>
                                     {{ message.date }}
@@ -168,15 +194,15 @@
                                 </span>
                             </div>
                             
-                            <div class="message-content mb-3">
-                                <strong>הודעת הדייר:</strong>
-                                <p class="mb-0">{{ message.content }}</p>
+                            <div class="mb-3">
+                                <strong><i class="fas fa-user me-1"></i>הודעת הלקוח:</strong>
+                                <p class="mt-2 mb-0 p-3 bg-light rounded">{{ message.content }}</p>
                             </div>
                             
                             {% if message.reply %}
-                                <div class="reply-content bg-light p-3 rounded mb-3">
-                                    <strong>תגובתך:</strong>
-                                    <p class="mb-1">{{ message.reply }}</p>
+                                <div class="p-3 rounded" style="background: linear-gradient(135deg, #d4edda, #c3e6cb);">
+                                    <strong class="text-success"><i class="fas fa-reply me-1"></i>תגובתך:</strong>
+                                    <p class="mt-2 mb-1">{{ message.reply }}</p>
                                     <small class="text-muted">
                                         <i class="fas fa-clock me-1"></i>
                                         {{ message.reply_date }}
@@ -185,11 +211,11 @@
                             {% else %}
                                 <form method="POST" action="{{ url_for('reply_message', tenant_id=user.id, message_index=loop.index0) }}" class="mt-3">
                                     <div class="mb-3">
-                                        <label for="reply_{{ loop.index0 }}" class="form-label">תגובה:</label>
+                                        <label for="reply_{{ loop.index0 }}" class="form-label">כתוב תגובה:</label>
                                         <textarea class="form-control" id="reply_{{ loop.index0 }}" name="reply" rows="3" required 
-                                                  placeholder="כתוב כאן את תגובתך..."></textarea>
+                                                  placeholder="כתוב כאן את תגובתך ללקוח..."></textarea>
                                     </div>
-                                    <button type="submit" class="btn btn-primary btn-sm">
+                                    <button type="submit" class="btn btn-primary">
                                         <i class="fas fa-reply me-1"></i>
                                         שלח תגובה
                                     </button>
@@ -198,9 +224,10 @@
                         </div>
                     {% endfor %}
                 {% else %}
-                    <div class="text-center py-4">
-                        <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
-                        <p class="text-muted">אין פניות מהדייר</p>
+                    <div class="text-center py-5">
+                        <i class="fas fa-inbox fa-4x text-muted mb-3"></i>
+                        <h5 class="text-muted">אין פניות מהלקוח</h5>
+                        <p class="text-muted">כשהלקוח ישלח פנייה, היא תופיע כאן</p>
                     </div>
                 {% endif %}
             </div>
