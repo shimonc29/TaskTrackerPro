@@ -134,7 +134,7 @@ def save_construction_phases(contractor_id, phases):
 
 @app.route('/')
 def index():
-    """Main page - check if direct tenant access or show options"""
+    """Main page - marketing landing page or direct tenant access"""
     tenant_id = request.args.get('tenant_id')
     if tenant_id:
         # Direct tenant access via link
@@ -151,7 +151,7 @@ def index():
         except ValueError:
             flash('מספר דייר לא תקין', 'error')
     
-    return render_template('index.html')
+    return render_template('landing.html')
 
 @app.route('/tenant/login', methods=['GET', 'POST'])
 def tenant_login():

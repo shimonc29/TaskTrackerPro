@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Real Estate Management – מערכת ניהול פרויקטי בנייה</title>
+    <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Assistant', sans-serif;
+            background-color: #f8f8fb;
+            color: #333;
+            line-height: 1.7;
+        }
+
+        .navbar {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            border-bottom: 1px solid #eee;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #1a1a1a;
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 30px;
+            align-items: center;
+        }
+
+        .nav-links a {
+            color: #555;
+            text-decoration: none;
+            font-size: 1rem;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: #1a1a1a;
+        }
+
+        .nav-btn {
+            background: #1a1a1a;
+            color: white !important;
+            padding: 10px 24px;
+            border-radius: 30px;
+            font-weight: 500;
+        }
+
+        .nav-btn:hover {
+            background: #333 !important;
+        }
+
+        .hero {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #ffffff 0%, #f5f5f7 50%, #eaeaf2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 120px 20px 80px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, rgba(192, 160, 98, 0.03) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .hero-content {
+            max-width: 900px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero h1 {
+            font-size: 4rem;
+            font-weight: 700;
+            color: #1f1f1f;
+            letter-spacing: -2px;
+            margin-bottom: 20px;
+            line-height: 1.1;
+        }
+
+        .hero h1 span {
+            background: linear-gradient(135deg, #C0A062, #8B7355);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            font-size: 1.5rem;
+            max-width: 700px;
+            margin: 0 auto 40px;
+            color: #666;
+            font-weight: 300;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .cta-btn {
+            display: inline-block;
+            padding: 16px 36px;
+            background: #1a1a1a;
+            color: white;
+            text-decoration: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            border: 2px solid #1a1a1a;
+        }
+
+        .cta-btn:hover {
+            background: #333;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        }
+
+        .cta-btn-outline {
+            background: transparent;
+            color: #1a1a1a;
+        }
+
+        .cta-btn-outline:hover {
+            background: #1a1a1a;
+            color: white;
+        }
+
+        .section {
+            padding: 100px 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .section h2 {
+            text-align: center;
+            font-size: 2.8rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #1f1f1f;
+            letter-spacing: -1px;
+        }
+
+        .section-desc {
+            text-align: center;
+            max-width: 700px;
+            margin: 0 auto 60px;
+            color: #666;
+            font-size: 1.2rem;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 30px;
+        }
+
+        .feature-card {
+            background: white;
+            padding: 40px 30px;
+            border-radius: 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.04);
+            border: 1px solid #eee;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, rgba(192, 160, 98, 0.1), transparent);
+            border-radius: 0 20px 0 100%;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.08);
+            border-color: #ddd;
+        }
+
+        .feature-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #f5f5f7, #eaeaf2);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 25px;
+            font-size: 1.5rem;
+            color: #1a1a1a;
+        }
+
+        .feature-card h3 {
+            font-size: 1.4rem;
+            margin-bottom: 15px;
+            color: #1f1f1f;
+            font-weight: 600;
+        }
+
+        .feature-card p {
+            color: #666;
+            font-size: 1.05rem;
+            line-height: 1.8;
+        }
+
+        .dark-section {
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            color: white;
+            padding: 100px 20px;
+            text-align: center;
+        }
+
+        .dark-section h2 {
+            color: white;
+        }
+
+        .dark-section .section-desc {
+            color: rgba(255,255,255,0.7);
+        }
+
+        .audience-grid {
+            max-width: 1000px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .audience-card {
+            background: rgba(255,255,255,0.05);
+            padding: 30px;
+            border-radius: 16px;
+            font-size: 1.2rem;
+            font-weight: 500;
+            border: 1px solid rgba(255,255,255,0.1);
+            transition: all 0.3s ease;
+        }
+
+        .audience-card:hover {
+            background: rgba(255,255,255,0.1);
+            transform: translateY(-3px);
+        }
+
+        .audience-card i {
+            display: block;
+            font-size: 2rem;
+            margin-bottom: 15px;
+            color: #C0A062;
+        }
+
+        .stats-section {
+            background: #f5f5f7;
+            padding: 80px 20px;
+        }
+
+        .stats-grid {
+            max-width: 1000px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 40px;
+            text-align: center;
+        }
+
+        .stat-item h3 {
+            font-size: 3.5rem;
+            font-weight: 700;
+            color: #1a1a1a;
+            margin-bottom: 10px;
+        }
+
+        .stat-item h3 span {
+            color: #C0A062;
+        }
+
+        .stat-item p {
+            color: #666;
+            font-size: 1.1rem;
+        }
+
+        .cta-section {
+            background: white;
+            padding: 120px 20px;
+            text-align: center;
+        }
+
+        .cta-section h2 {
+            margin-bottom: 20px;
+        }
+
+        .cta-section .section-desc {
+            margin-bottom: 40px;
+        }
+
+        .testimonial-section {
+            padding: 100px 20px;
+            background: #fafafa;
+        }
+
+        .testimonial-grid {
+            max-width: 1000px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+
+        .testimonial-card {
+            background: white;
+            padding: 35px;
+            border-radius: 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.04);
+            border: 1px solid #eee;
+        }
+
+        .testimonial-card p {
+            font-size: 1.1rem;
+            color: #444;
+            margin-bottom: 20px;
+            line-height: 1.8;
+        }
+
+        .testimonial-author {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .testimonial-avatar {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #C0A062, #8B7355);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 1.2rem;
+        }
+
+        .testimonial-info h4 {
+            font-weight: 600;
+            color: #1a1a1a;
+        }
+
+        .testimonial-info span {
+            color: #888;
+            font-size: 0.9rem;
+        }
+
+        footer {
+            background: #1a1a1a;
+            color: white;
+            padding: 60px 20px 30px;
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+
+        .footer-section h4 {
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            color: #C0A062;
+        }
+
+        .footer-section p, .footer-section a {
+            color: rgba(255,255,255,0.7);
+            text-decoration: none;
+            display: block;
+            margin-bottom: 10px;
+            transition: color 0.3s;
+        }
+
+        .footer-section a:hover {
+            color: white;
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 30px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            color: rgba(255,255,255,0.5);
+        }
+
+        @media (max-width: 768px) {
+            .navbar {
+                padding: 15px 20px;
+            }
+            
+            .nav-links {
+                display: none;
+            }
+            
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+            
+            .subtitle {
+                font-size: 1.2rem;
+            }
+            
+            .section h2 {
+                font-size: 2rem;
+            }
+            
+            .hero-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="navbar">
+        <a href="/" class="logo">
+            <i class="fas fa-building me-2"></i>
+            Real Estate Management
+        </a>
+        <div class="nav-links">
+            <a href="#benefits">יתרונות</a>
+            <a href="#features">תכונות</a>
+            <a href="#testimonials">לקוחות</a>
+            <a href="{{ url_for('tenant_login') }}">כניסת לקוחות</a>
+            <a href="{{ url_for('admin_login') }}" class="nav-btn">כניסת קבלנים</a>
+        </div>
+    </nav>
+
+    <header class="hero">
+        <div class="hero-content">
+            <h1>ניהול פרויקטי בנייה<br><span>ברמה אחרת לגמרי</span></h1>
+            <p class="subtitle">מערכת מקצועית שמעניקה ללקוחות שלך חוויית שירות שלא הייתה קיימת בענף הבנייה. שקיפות מלאה, תקשורת חכמה, ובקרה מוחלטת.</p>
+            <div class="hero-buttons">
+                <a href="{{ url_for('contractor_register') }}" class="cta-btn">התחל בחינם</a>
+                <a href="#benefits" class="cta-btn cta-btn-outline">גלה עוד</a>
+            </div>
+        </div>
+    </header>
+
+    <section class="stats-section">
+        <div class="stats-grid">
+            <div class="stat-item">
+                <h3>40<span>%</span></h3>
+                <p>ירידה בפניות חוזרות</p>
+            </div>
+            <div class="stat-item">
+                <h3>100<span>%</span></h3>
+                <p>שקיפות לדיירים</p>
+            </div>
+            <div class="stat-item">
+                <h3>24/7</h3>
+                <p>גישה למידע</p>
+            </div>
+            <div class="stat-item">
+                <h3><span>∞</span></h3>
+                <p>פרויקטים ומסמכים</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="benefits" class="section">
+        <h2>כל מה שקבלן צריך – במקום אחד</h2>
+        <p class="section-desc">מערכת מקצועית, מאובטחת ויוקרתית שמאפשרת לנהל דיירים, פרויקטים, מסמכים, לוח זמנים ועדכוני התקדמות – בצורה מושלמת.</p>
+
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+                <h3>דשבורד לקבלנים</h3>
+                <p>כל הפרויקטים שלך במסך אחד – כולל שלבים, התקדמות, מסמכים ופניות דיירים. ניהול חכם ויעיל.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-camera"></i>
+                </div>
+                <h3>תמונות והתקדמות בזמן אמת</h3>
+                <p>העלאת תמונות והערות מהשטח עבור כל דייר. גלריית תמונות מרשימה שמציגה את ההתקדמות.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-tasks"></i>
+                </div>
+                <h3>מעקב שלבי בנייה</h3>
+                <p>תכנון שלבי הפרויקט, ניהול סטטוסים והתראות. הלקוחות רואים בדיוק באיזה שלב הפרויקט.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-folder-open"></i>
+                </div>
+                <h3>ניהול מסמכים</h3>
+                <p>שמירת חוזים, הסכמות, תוכניות, שינויים – הכל מסודר לפי קטגוריות וקל לשליפה בכל רגע.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-user-circle"></i>
+                </div>
+                <h3>אזור אישי לדיירים</h3>
+                <p>כל דייר מקבל גישה מלאה להתקדמות, מסמכים, פניות ותמונות מהשטח – חוויה דיגיטלית מלאה.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-comments"></i>
+                </div>
+                <h3>מערכת פניות חכמה</h3>
+                <p>תקשורת ישירה בין הדייר לקבלן. מעקב אחר פניות, מענה מסודר והיסטוריה מלאה.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="dark-section" id="audience">
+        <h2>למי המערכת מתאימה?</h2>
+        <p class="section-desc">המערכת תוכננה במיוחד עבור אנשי מקצוע בענף הנדל"ן והבנייה</p>
+        <div class="audience-grid">
+            <div class="audience-card">
+                <i class="fas fa-hard-hat"></i>
+                קבלני בנייה
+            </div>
+            <div class="audience-card">
+                <i class="fas fa-building"></i>
+                חברות ניהול
+            </div>
+            <div class="audience-card">
+                <i class="fas fa-clipboard-list"></i>
+                מנהלי פרויקטים
+            </div>
+            <div class="audience-card">
+                <i class="fas fa-chart-pie"></i>
+                יזמים
+            </div>
+        </div>
+    </section>
+
+    <section id="testimonials" class="testimonial-section">
+        <div class="section">
+            <h2>מה הלקוחות אומרים</h2>
+            <p class="section-desc">הצטרפו למאות קבלנים שכבר משתמשים במערכת</p>
+            
+            <div class="testimonial-grid">
+                <div class="testimonial-card">
+                    <p>"מאז שעברנו למערכת, מספר השיחות מהדיירים ירד ב-40%. הם פשוט רואים הכל באפליקציה."</p>
+                    <div class="testimonial-author">
+                        <div class="testimonial-avatar">יכ</div>
+                        <div class="testimonial-info">
+                            <h4>יוסי כהן</h4>
+                            <span>קבלן בנייה, ירושלים</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="testimonial-card">
+                    <p>"המערכת שינתה לנו את כל הגישה לשירות לקוחות. הדיירים מרוצים, ואנחנו חוסכים זמן יקר."</p>
+                    <div class="testimonial-author">
+                        <div class="testimonial-avatar">דל</div>
+                        <div class="testimonial-info">
+                            <h4>דוד לוי</h4>
+                            <span>מנהל פרויקטים, תל אביב</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="testimonial-card">
+                    <p>"התמונות מהשטח והעדכונים בזמן אמת יצרו אמון מלא מול הלקוחות. ממליץ בחום!"</p>
+                    <div class="testimonial-author">
+                        <div class="testimonial-avatar">מב</div>
+                        <div class="testimonial-info">
+                            <h4>משה ברוך</h4>
+                            <span>יזם נדל"ן, חיפה</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="cta-section" id="contact">
+        <h2>הפוך את השירות שלך למקצועי, מהיר ושקוף</h2>
+        <p class="section-desc">הלקוחות שלך יראו את ההתקדמות, המסמכים, התמונות וכל מה שקורה באתר – בכל רגע נתון.</p>
+        <div class="hero-buttons">
+            <a href="{{ url_for('contractor_register') }}" class="cta-btn">הירשם עכשיו – בחינם</a>
+            <a href="https://wa.me/972501234567" class="cta-btn cta-btn-outline" target="_blank">
+                <i class="fab fa-whatsapp"></i>
+                דברו איתנו
+            </a>
+        </div>
+    </section>
+
+    <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h4>Real Estate Management</h4>
+                <p>מערכת ניהול פרויקטי בנייה מתקדמת שמשנה את הדרך שבה קבלנים מנהלים את הקשר עם הלקוחות.</p>
+            </div>
+            <div class="footer-section">
+                <h4>קישורים מהירים</h4>
+                <a href="{{ url_for('tenant_login') }}">כניסת לקוחות</a>
+                <a href="{{ url_for('admin_login') }}">כניסת קבלנים</a>
+                <a href="{{ url_for('contractor_register') }}">הרשמה</a>
+            </div>
+            <div class="footer-section">
+                <h4>צור קשר</h4>
+                <p><i class="fas fa-envelope"></i> info@realestate.co.il</p>
+                <p><i class="fas fa-phone"></i> 03-1234567</p>
+                <p><i class="fab fa-whatsapp"></i> 050-1234567</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>© 2025 Real Estate Management – כל הזכויות שמורות</p>
+        </div>
+    </footer>
+</body>
+</html>
