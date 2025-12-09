@@ -636,6 +636,167 @@ def logout():
     flash('התנתקת בהצלחה', 'info')
     return redirect(url_for('tenant_login'))
 
+# ========== PROJECT PHOTOS ROUTES ==========
+
+ALLOWED_IMAGE_EXTENSIONS = {'jpg', 'jpeg', 'png', 'gif', 'webp'}
+
+def allowed_image(filename):
+    """Check if file is an allowed image type"""
+    return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_IMAGE_EXTENSIONS
+
+@app.route('/admin/project/<int:tenant_id>/photos')
+def admin_project_photos(tenant_id):
+    """View and manage project photos - contractor view"""
+    if session.get('user_type') != 'contractor':
+        return redirect(url_for('admin_login'))
+    
+    project = get_project_by_tenant_id(tenant_id)
+    if not project:
+        flash('פרויקט לא נמצא', 'error')
+        return redirect(url_for('admin_dashboard'))
+    
+    if project['contractor_id'] != session.get('contractor_id'):
+        flash('אין לך הרשאה לצפות בפרויקט זה', 'error')
+        return redirect(url_for('admin_dashboard'))
+    
+    data = load_data()
+    photos = [p for p in data.get('project_photos', []) if p.get('tenant_id') == tenant_id]
+    photos.sort(key=lambda x: x.get('taken_at', x.get('created_at', '')), reverse=True)
+    
+    phases = get_construction_phases(session.get('contractor_id'))
+    
+    return render_template('admin_project_photos.html', 
+                         project=project, 
+                         photos=photos, 
+                         phases=phases,
+                         tenant_id=tenant_id)
+
+@app.route('/admin/project/<int:tenant_id>/photos/upload', methods=['POST'])
+def upload_project_photo(tenant_id):
+    """Upload a new project photo"""
+    if session.get('user_type') != 'contractor':
+        return redirect(url_for('admin_login'))
+    
+    project = get_project_by_tenant_id(tenant_id)
+    if not project:
+        flash('פרויקט לא נמצא', 'error')
+        return redirect(url_for('admin_dashboard'))
+    
+    if project['contractor_id'] != session.get('contractor_id'):
+        flash('אין לך הרשאה להעלות תמונות לפרויקט זה', 'error')
+        return redirect(url_for('admin_dashboard'))
+    
+    if 'photo' not in request.files:
+        flash('לא נבחרה תמונה', 'error')
+        return redirect(url_for('admin_project_photos', tenant_id=tenant_id))
+    
+    file = request.files['photo']
+    if file.filename == '':
+        flash('לא נבחרה תמונה', 'error')
+        return redirect(url_for('admin_project_photos', tenant_id=tenant_id))
+    
+    if file and allowed_image(file.filename):
+        filename = secure_filename(file.filename)
+        unique_filename = f"{uuid.uuid4().hex}_{filename}"
+        
+        photos_folder = os.path.join(app.config['UPLOAD_FOLDER'], 'photos', str(tenant_id))
+        os.makedirs(photos_folder, exist_ok=True)
+        
+        file_path = os.path.join(photos_folder, unique_filename)
+        file.save(file_path)
+        
+        data = load_data()
+        if 'project_photos' not in data:
+            data['project_photos'] = []
+        
+        photo = {
+            'id': len(data['project_photos']) + 1,
+            'project_id': project['id'],
+            'tenant_id': tenant_id,
+            'contractor_id': session.get('contractor_id'),
+            'filename': unique_filename,
+            'original_filename': filename,
+            'file_path': file_path,
+            'image_url': f"/static/uploads/photos/{tenant_id}/{unique_filename}",
+            'stage': request.form.get('stage', 'אחר'),
+            'caption': request.form.get('caption', ''),
+            'taken_at': request.form.get('taken_at', datetime.now().strftime("%Y-%m-%d")),
+            'created_at': datetime.now().isoformat(),
+            'uploaded_by': 'contractor'
+        }
+        
+        data['project_photos'].append(photo)
+        save_data(data)
+        
+        flash('תמונה הועלתה בהצלחה!', 'success')
+    else:
+        flash('סוג קובץ לא נתמך. אנא העלה תמונה בפורמט JPG, PNG או GIF', 'error')
+    
+    return redirect(url_for('admin_project_photos', tenant_id=tenant_id))
+
+@app.route('/admin/project/photo/<int:photo_id>/delete')
+def delete_project_photo(photo_id):
+    """Delete a project photo"""
+    if session.get('user_type') != 'contractor':
+        return redirect(url_for('admin_login'))
+    
+    data = load_data()
+    photo = next((p for p in data.get('project_photos', []) if p.get('id') == photo_id), None)
+    
+    if not photo:
+        flash('תמונה לא נמצאה', 'error')
+        return redirect(url_for('admin_dashboard'))
+    
+    if photo.get('contractor_id') != session.get('contractor_id'):
+        flash('אין לך הרשאה למחוק תמונה זו', 'error')
+        return redirect(url_for('admin_dashboard'))
+    
+    tenant_id = photo['tenant_id']
+    
+    if os.path.exists(photo['file_path']):
+        os.remove(photo['file_path'])
+    
+    data['project_photos'] = [p for p in data['project_photos'] if p.get('id') != photo_id]
+    save_data(data)
+    
+    flash('תמונה נמחקה בהצלחה', 'success')
+    return redirect(url_for('admin_project_photos', tenant_id=tenant_id))
+
+@app.route('/tenant/photos')
+def tenant_photos():
+    """View project photos - tenant view (gallery)"""
+    if 'tenant_id' not in session or session.get('user_type') != 'tenant':
+        return redirect(url_for('tenant_login'))
+    
+    project = get_project_by_tenant_id(session['tenant_id'])
+    if not project:
+        return redirect(url_for('tenant_login'))
+    
+    data = load_data()
+    photos = [p for p in data.get('project_photos', []) if p.get('tenant_id') == session['tenant_id']]
+    photos.sort(key=lambda x: x.get('taken_at', x.get('created_at', '')), reverse=True)
+    
+    photos_by_stage = {}
+    for photo in photos:
+        stage = photo.get('stage', 'אחר')
+        if stage not in photos_by_stage:
+            photos_by_stage[stage] = []
+        photos_by_stage[stage].append(photo)
+    
+    photos_by_month = {}
+    for photo in photos:
+        date_str = photo.get('taken_at', photo.get('created_at', ''))[:7]
+        if date_str:
+            if date_str not in photos_by_month:
+                photos_by_month[date_str] = []
+            photos_by_month[date_str].append(photo)
+    
+    return render_template('tenant_photos.html', 
+                         user=project, 
+                         photos=photos,
+                         photos_by_stage=photos_by_stage,
+                         photos_by_month=photos_by_month)
+
 # ========== SUPER ADMIN ROUTES ==========
 
 @app.route('/superadmin/login', methods=['GET', 'POST'])

@@ -1,0 +1,195 @@
+{% extends "base.html" %}
+
+{% block title %}תמונות מהשטח - {{ user.name }}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                <h4 class="mb-0">
+                    <i class="fas fa-camera me-2"></i>
+                    תמונות מהשטח
+                </h4>
+                <a href="{{ url_for('tenant_dashboard') }}" class="btn btn-light btn-sm">
+                    <i class="fas fa-arrow-right me-1"></i>
+                    חזור לדשבורד
+                </a>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info mb-0">
+                    <i class="fas fa-info-circle me-2"></i>
+                    כך נראתה ההתקדמות באתר הבנייה שלכם - {{ photos|length }} תמונות
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if photos %}
+    <ul class="nav nav-tabs mb-4" id="photoTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="timeline-tab" data-bs-toggle="tab" data-bs-target="#timeline" type="button" role="tab">
+                <i class="fas fa-clock me-1"></i>
+                לפי תאריך
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="stages-tab" data-bs-toggle="tab" data-bs-target="#stages" type="button" role="tab">
+                <i class="fas fa-tasks me-1"></i>
+                לפי שלב
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="all-tab" data-bs-toggle="tab" data-bs-target="#all" type="button" role="tab">
+                <i class="fas fa-th me-1"></i>
+                כל התמונות
+            </button>
+        </li>
+    </ul>
+
+    <div class="tab-content" id="photoTabsContent">
+        <div class="tab-pane fade show active" id="timeline" role="tabpanel">
+            {% for month, month_photos in photos_by_month.items() %}
+                <div class="card mb-4">
+                    <div class="card-header bg-light">
+                        <h5 class="mb-0">
+                            <i class="fas fa-calendar-alt me-2"></i>
+                            {{ month }}
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            {% for photo in month_photos %}
+                                <div class="col-md-4 col-lg-3 mb-3">
+                                    <div class="card h-100 shadow-sm photo-card">
+                                        <img src="{{ photo.image_url }}" class="card-img-top" alt="{{ photo.caption }}" 
+                                             style="height: 180px; object-fit: cover; cursor: pointer;"
+                                             onclick="openPhotoModal('{{ photo.image_url }}', '{{ photo.caption }}', '{{ photo.stage }}', '{{ photo.taken_at }}')">
+                                        <div class="card-body p-2">
+                                            <span class="badge bg-primary mb-1">{{ photo.stage }}</span>
+                                            <p class="card-text small mb-0">{{ photo.caption or '' }}</p>
+                                        </div>
+                                        <div class="card-footer bg-transparent p-2">
+                                            <small class="text-muted">
+                                                <i class="fas fa-calendar me-1"></i>
+                                                {{ photo.taken_at }}
+                                            </small>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+        
+        <div class="tab-pane fade" id="stages" role="tabpanel">
+            {% for stage, stage_photos in photos_by_stage.items() %}
+                <div class="card mb-4">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0">
+                            <i class="fas fa-hard-hat me-2"></i>
+                            {{ stage }} ({{ stage_photos|length }} תמונות)
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            {% for photo in stage_photos %}
+                                <div class="col-md-4 col-lg-3 mb-3">
+                                    <div class="card h-100 shadow-sm photo-card">
+                                        <img src="{{ photo.image_url }}" class="card-img-top" alt="{{ photo.caption }}" 
+                                             style="height: 180px; object-fit: cover; cursor: pointer;"
+                                             onclick="openPhotoModal('{{ photo.image_url }}', '{{ photo.caption }}', '{{ photo.stage }}', '{{ photo.taken_at }}')">
+                                        <div class="card-body p-2">
+                                            <p class="card-text small mb-0">{{ photo.caption or '' }}</p>
+                                        </div>
+                                        <div class="card-footer bg-transparent p-2">
+                                            <small class="text-muted">
+                                                <i class="fas fa-calendar me-1"></i>
+                                                {{ photo.taken_at }}
+                                            </small>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+        
+        <div class="tab-pane fade" id="all" role="tabpanel">
+            <div class="row">
+                {% for photo in photos %}
+                    <div class="col-md-4 col-lg-3 mb-4">
+                        <div class="card h-100 shadow-sm photo-card">
+                            <img src="{{ photo.image_url }}" class="card-img-top" alt="{{ photo.caption }}" 
+                                 style="height: 200px; object-fit: cover; cursor: pointer;"
+                                 onclick="openPhotoModal('{{ photo.image_url }}', '{{ photo.caption }}', '{{ photo.stage }}', '{{ photo.taken_at }}')">
+                            <div class="card-body p-2">
+                                <span class="badge bg-primary mb-1">{{ photo.stage }}</span>
+                                <p class="card-text small mb-1">{{ photo.caption or '' }}</p>
+                                <small class="text-muted">
+                                    <i class="fas fa-calendar me-1"></i>
+                                    {{ photo.taken_at }}
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+{% else %}
+    <div class="card">
+        <div class="card-body text-center py-5">
+            <i class="fas fa-camera fa-4x text-muted mb-3"></i>
+            <h4 class="text-muted">עדיין אין תמונות מהשטח</h4>
+            <p class="text-muted">הקבלן יעלה תמונות כאשר תהיה התקדמות באתר הבנייה</p>
+            <a href="{{ url_for('tenant_dashboard') }}" class="btn btn-primary">
+                <i class="fas fa-arrow-right me-1"></i>
+                חזור לדשבורד
+            </a>
+        </div>
+    </div>
+{% endif %}
+
+<div class="modal fade" id="photoModal" tabindex="-1">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="photoModalTitle"></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body text-center p-0">
+                <img id="modalPhoto" src="" class="img-fluid" style="max-height: 80vh; width: 100%; object-fit: contain;">
+            </div>
+            <div class="modal-footer justify-content-center">
+                <p id="modalCaption" class="mb-0 text-center"></p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.photo-card {
+    transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+}
+.photo-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.15) !important;
+}
+</style>
+
+<script>
+function openPhotoModal(url, caption, stage, date) {
+    document.getElementById('modalPhoto').src = url;
+    document.getElementById('photoModalTitle').innerHTML = '<span class="badge bg-primary me-2">' + stage + '</span>' + date;
+    document.getElementById('modalCaption').textContent = caption || '';
+    new bootstrap.Modal(document.getElementById('photoModal')).show();
+}
+</script>
+{% endblock %}

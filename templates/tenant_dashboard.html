@@ -35,7 +35,11 @@
                 </div>
                 <div class="row mt-3">
                     <div class="col-12">
-                        <div class="d-flex gap-2">
+                        <div class="d-flex gap-2 flex-wrap">
+                            <a href="{{ url_for('tenant_photos') }}" class="btn btn-warning">
+                                <i class="fas fa-camera me-2"></i>
+                                תמונות מהשטח
+                            </a>
                             <a href="{{ url_for('project_documents', tenant_id=user.tenant_id) }}" class="btn btn-success">
                                 <i class="fas fa-folder me-2"></i>
                                 מסמכים
