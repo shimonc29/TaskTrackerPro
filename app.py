@@ -4,6 +4,7 @@ import uuid
 import io
 import csv
 import secrets
+import requests
 from datetime import datetime
 from flask import Flask, render_template, request, redirect, url_for, session, flash, send_file
 from werkzeug.utils import secure_filename
@@ -137,6 +138,104 @@ def save_construction_phases(contractor_id, phases):
             contractor['custom_phases'] = phases
             break
     save_data(data)
+
+def get_sendgrid_credentials():
+    """Get SendGrid API key and from email from Replit connector"""
+    try:
+        hostname = os.environ.get('REPLIT_CONNECTORS_HOSTNAME')
+        repl_identity = os.environ.get('REPL_IDENTITY')
+        web_repl_renewal = os.environ.get('WEB_REPL_RENEWAL')
+        
+        if repl_identity:
+            x_replit_token = 'repl ' + repl_identity
+        elif web_repl_renewal:
+            x_replit_token = 'depl ' + web_repl_renewal
+        else:
+            logging.warning("No Replit token found for SendGrid")
+            return None, None
+        
+        if not hostname:
+            logging.warning("REPLIT_CONNECTORS_HOSTNAME not found")
+            return None, None
+        
+        response = requests.get(
+            f'https://{hostname}/api/v2/connection?include_secrets=true&connector_names=sendgrid',
+            headers={
+                'Accept': 'application/json',
+                'X_REPLIT_TOKEN': x_replit_token
+            }
+        )
+        
+        if response.status_code == 200:
+            data = response.json()
+            if data.get('items') and len(data['items']) > 0:
+                settings = data['items'][0].get('settings', {})
+                api_key = settings.get('api_key')
+                from_email = settings.get('from_email')
+                if api_key and from_email:
+                    return api_key, from_email
+        
+        logging.warning("SendGrid credentials not found in connector response")
+        return None, None
+    except Exception as e:
+        logging.error(f"Error getting SendGrid credentials: {e}")
+        return None, None
+
+def send_welcome_email(to_email, tenant_id, temp_password, contractor_name, login_url):
+    """Send welcome email with login credentials to tenant"""
+    try:
+        api_key, from_email = get_sendgrid_credentials()
+        if not api_key or not from_email:
+            logging.warning("SendGrid not configured, skipping email")
+            return False
+        
+        subject = f"ברוכים הבאים למערכת מעקב הבנייה - {contractor_name}"
+        
+        html_content = f"""
+        <div dir="rtl" style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
+            <h2 style="color: #333;">שלום וברוכים הבאים!</h2>
+            <p>נוצר עבורך חשבון במערכת מעקב הבנייה של <strong>{contractor_name}</strong>.</p>
+            
+            <div style="background-color: #f8f9fa; border: 1px solid #dee2e6; border-radius: 8px; padding: 20px; margin: 20px 0;">
+                <h3 style="margin-top: 0; color: #495057;">פרטי ההתחברות שלך:</h3>
+                <p><strong>מספר לקוח:</strong> {tenant_id}</p>
+                <p><strong>מייל:</strong> {to_email}</p>
+                <p><strong>סיסמא זמנית:</strong> {temp_password}</p>
+            </div>
+            
+            <p style="color: #dc3545;"><strong>שים לב:</strong> בכניסה הראשונה תתבקש לשנות את הסיסמא.</p>
+            
+            <div style="text-align: center; margin: 30px 0;">
+                <a href="{login_url}" style="background-color: #0d6efd; color: white; padding: 12px 30px; text-decoration: none; border-radius: 5px; font-weight: bold;">כניסה למערכת</a>
+            </div>
+            
+            <p>במערכת תוכל לעקוב אחרי התקדמות הפרויקט, לצפות בתמונות, להוריד מסמכים ולשלוח פניות.</p>
+            
+            <hr style="border: none; border-top: 1px solid #dee2e6; margin: 30px 0;">
+            <p style="color: #6c757d; font-size: 12px;">הודעה זו נשלחה באופן אוטומטי ממערכת מעקב הבנייה.</p>
+        </div>
+        """
+        
+        message = Mail(
+            from_email=from_email,
+            to_emails=to_email,
+            subject=subject,
+            html_content=html_content
+        )
+        
+        sg = SendGridAPIClient(api_key)
+        response = sg.send(message)
+        
+        if response.status_code in [200, 201, 202]:
+            logging.info(f"Welcome email sent to {to_email}")
+            return True
+        else:
+            logging.error(f"SendGrid returned status {response.status_code}")
+            return False
+            
+    except Exception as e:
+        logging.error(f"Error sending welcome email: {e}")
+        return False
 
 def generate_temp_password():
     """Generate a secure temporary password for tenant"""
@@ -599,7 +698,20 @@ def add_project():
             base_url = request.url_root
             client_link = f"{base_url}tenant/login?tenant_id={tenant_id}"
             
+            # Send welcome email with credentials
+            email_sent = False
+            if client_email:
+                email_sent = send_welcome_email(
+                    to_email=client_email,
+                    tenant_id=tenant_id,
+                    temp_password=temp_password,
+                    contractor_name=contractor.get('company_name', 'קבלן'),
+                    login_url=client_link
+                )
+            
             success_message = f'<strong>פרויקט חדש נוסף בהצלחה!</strong><br><br>'
+            if email_sent:
+                success_message += f'<div class="alert alert-success py-2"><i class="fas fa-check-circle me-1"></i> מייל עם פרטי הכניסה נשלח ללקוח!</div>'
             success_message += f'<div class="border rounded p-3 bg-light">'
             success_message += f'<strong>פרטי התחברות ללקוח:</strong><br>'
             success_message += f'<i class="fas fa-id-card me-1"></i> מספר לקוח: <strong>{tenant_id}</strong><br>'
@@ -607,7 +719,8 @@ def add_project():
             success_message += f'<i class="fas fa-key me-1"></i> סיסמא זמנית: <strong>{temp_password}</strong><br>'
             success_message += f'</div><br>'
             success_message += f'<a href="{client_link}" target="_blank" class="btn btn-sm btn-primary"><i class="fas fa-link me-1"></i>קישור לכניסה</a> '
-            success_message += f'<small class="text-muted d-block mt-2">שלח ללקוח את פרטי ההתחברות (מספר לקוח, מייל וסיסמא)</small>'
+            if not email_sent and client_email:
+                success_message += f'<small class="text-muted d-block mt-2"><i class="fas fa-exclamation-triangle me-1"></i>לא הצלחנו לשלוח מייל - שלח ללקוח את הפרטים ידנית</small>'
             
             flash(success_message, 'success')
             return redirect(url_for('admin_dashboard'))

@@ -1,4 +1,4 @@
-modules = ["python-3.11"]
+modules = ["python-3.11", "nodejs-20"]
 
 [nix]
 channel = "stable-24_05"
@@ -34,6 +34,10 @@ localPort = 5000
 externalPort = 80
 
 [[ports]]
+localPort = 33655
+externalPort = 3003
+
+[[ports]]
 localPort = 36963
 externalPort = 3000
 
@@ -44,3 +48,6 @@ externalPort = 3002
 [[ports]]
 localPort = 46803
 externalPort = 3001
+
+[agent]
+integrations = ["sendgrid:1.0.0"]
