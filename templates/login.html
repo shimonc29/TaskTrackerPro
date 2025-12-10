@@ -65,8 +65,7 @@
             border-radius: 12px;
             border: 2px solid #eee;
             padding: 14px 16px;
-            font-size: 1.1rem;
-            text-align: center;
+            font-size: 1rem;
             transition: all 0.3s ease;
         }
         
@@ -140,6 +139,18 @@
         .info-box i {
             color: #C0A062;
         }
+
+        .security-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #e8f4fd;
+            color: #1976d2;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            margin-bottom: 15px;
+        }
     </style>
 </head>
 <body>
@@ -162,24 +173,45 @@
                     {% if messages %}
                         {% for category, message in messages %}
                             <div class="alert alert-{{ 'danger' if category == 'error' else 'success' if category == 'success' else 'info' }} alert-dismissible fade show" role="alert">
-                                {{ message }}
+                                {{ message|safe }}
                                 <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
                             </div>
                         {% endfor %}
                     {% endif %}
                 {% endwith %}
                 
+                <div class="text-center">
+                    <span class="security-badge">
+                        <i class="fas fa-shield-alt"></i>
+                        התחברות מאובטחת
+                    </span>
+                </div>
+                
                 <div class="info-box">
                     <i class="fas fa-info-circle me-2"></i>
-                    <span>הזן את מספר הלקוח שקיבלת מהקבלן</span>
+                    <span>הזן את פרטי ההתחברות שקיבלת מהקבלן</span>
                 </div>
                 
                 <form method="POST">
-                    <div class="mb-4">
-                        <label for="tenant_id" class="form-label text-center d-block">
+                    <div class="mb-3">
+                        <label for="email" class="form-label">
+                            <i class="fas fa-envelope me-2"></i>כתובת מייל
+                        </label>
+                        <input type="email" class="form-control" id="email" name="email" required placeholder="your@email.com" dir="ltr">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="tenant_id" class="form-label">
                             <i class="fas fa-id-card me-2"></i>מספר לקוח
                         </label>
-                        <input type="number" class="form-control" id="tenant_id" name="tenant_id" required placeholder="הזן מספר לקוח">
+                        <input type="number" class="form-control" id="tenant_id" name="tenant_id" required placeholder="הזן מספר לקוח" value="{{ prefill_tenant_id }}">
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label for="password" class="form-label">
+                            <i class="fas fa-key me-2"></i>סיסמא
+                        </label>
+                        <input type="password" class="form-control" id="password" name="password" required placeholder="הזן סיסמא">
                     </div>
                     
                     <div class="d-grid">
@@ -194,7 +226,7 @@
             <div class="login-footer">
                 <small class="text-muted d-block mb-3">
                     <i class="fas fa-question-circle me-1"></i>
-                    אין לך מספר לקוח? פנה אל הקבלן שלך
+                    אין לך פרטי התחברות? פנה אל הקבלן שלך
                 </small>
                 <a href="{{ url_for('index') }}" class="btn btn-outline-secondary">
                     <i class="fas fa-arrow-right me-2"></i>

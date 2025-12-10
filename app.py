@@ -3,10 +3,11 @@ import json
 import uuid
 import io
 import csv
+import secrets
 from datetime import datetime
 from flask import Flask, render_template, request, redirect, url_for, session, flash, send_file
 from werkzeug.utils import secure_filename
-from werkzeug.security import check_password_hash
+from werkzeug.security import check_password_hash, generate_password_hash
 import logging
 from sendgrid import SendGridAPIClient
 from sendgrid.helpers.mail import Mail
@@ -137,47 +138,101 @@ def save_construction_phases(contractor_id, phases):
             break
     save_data(data)
 
+def generate_temp_password():
+    """Generate a secure temporary password for tenant"""
+    return secrets.token_urlsafe(8)
+
+def get_project_by_email_and_tenant_id(email, tenant_id):
+    """Get project by email and tenant ID for secure login"""
+    data = load_data()
+    for project in data['projects']:
+        if project['tenant_id'] == tenant_id and project.get('email', '').lower() == email.lower():
+            return project
+    return None
+
 @app.route('/')
 def index():
     """Main page - marketing landing page or direct tenant access"""
     tenant_id = request.args.get('tenant_id')
     if tenant_id:
-        # Direct tenant access via link
-        try:
-            tenant_id = int(tenant_id)
-            project = get_project_by_tenant_id(tenant_id)
-            if project:
-                session['tenant_id'] = tenant_id
-                session['project_id'] = project['id']
-                session['user_type'] = 'tenant'
-                return redirect(url_for('tenant_dashboard'))
-            else:
-                flash('מספר דייר לא נמצא', 'error')
-        except ValueError:
-            flash('מספר דייר לא תקין', 'error')
+        # Redirect to login page with tenant_id pre-filled
+        return redirect(url_for('tenant_login', tenant_id=tenant_id))
     
     return render_template('landing.html')
 
 @app.route('/tenant/login', methods=['GET', 'POST'])
 def tenant_login():
-    """Tenant login page"""
+    """Tenant login page with secure authentication"""
+    prefill_tenant_id = request.args.get('tenant_id', '')
+    
     if request.method == 'POST':
-        tenant_id = request.form.get('tenant_id')
+        email = request.form.get('email', '').strip()
+        password = request.form.get('password', '')
+        tenant_id = request.form.get('tenant_id', '')
+        
         try:
             tenant_id = int(tenant_id)
-            project = get_project_by_tenant_id(tenant_id)
+            project = get_project_by_email_and_tenant_id(email, tenant_id)
+            
             if project:
-                session['tenant_id'] = tenant_id
-                session['project_id'] = project['id']
-                session['user_type'] = 'tenant'
-                flash('התחברת בהצלחה!', 'success')
-                return redirect(url_for('tenant_dashboard'))
+                # Check if project has password set
+                if not project.get('password_hash'):
+                    flash('חשבון זה טרם הופעל. אנא פנה לקבלן שלך.', 'error')
+                    return render_template('login.html', prefill_tenant_id=prefill_tenant_id)
+                
+                # Verify password
+                if check_password_hash(project['password_hash'], password):
+                    session['tenant_id'] = tenant_id
+                    session['project_id'] = project['id']
+                    session['user_type'] = 'tenant'
+                    
+                    # Check if password change is required
+                    if project.get('must_change_password'):
+                        flash('נדרש לשנות את הסיסמא בכניסה הראשונה', 'info')
+                        return redirect(url_for('tenant_change_password'))
+                    
+                    flash('התחברת בהצלחה!', 'success')
+                    return redirect(url_for('tenant_dashboard'))
+                else:
+                    flash('סיסמא שגויה', 'error')
             else:
-                flash('מספר דייר לא נמצא', 'error')
+                flash('פרטי התחברות שגויים. בדוק את המייל ומספר הלקוח.', 'error')
         except ValueError:
-            flash('מספר דייר לא תקין', 'error')
+            flash('מספר לקוח לא תקין', 'error')
     
-    return render_template('login.html')
+    return render_template('login.html', prefill_tenant_id=prefill_tenant_id)
+
+@app.route('/tenant/change-password', methods=['GET', 'POST'])
+def tenant_change_password():
+    """Tenant password change page"""
+    if 'tenant_id' not in session or session.get('user_type') != 'tenant':
+        return redirect(url_for('tenant_login'))
+    
+    project = get_project_by_tenant_id(session['tenant_id'])
+    if not project:
+        return redirect(url_for('tenant_login'))
+    
+    if request.method == 'POST':
+        new_password = request.form.get('new_password', '')
+        confirm_password = request.form.get('confirm_password', '')
+        
+        if len(new_password) < 6:
+            flash('הסיסמא חייבת להכיל לפחות 6 תווים', 'error')
+        elif new_password != confirm_password:
+            flash('הסיסמאות אינן תואמות', 'error')
+        else:
+            # Update password
+            data = load_data()
+            for i, p in enumerate(data['projects']):
+                if p['tenant_id'] == session['tenant_id']:
+                    data['projects'][i]['password_hash'] = generate_password_hash(new_password)
+                    data['projects'][i]['must_change_password'] = False
+                    save_data(data)
+                    flash('הסיסמא עודכנה בהצלחה!', 'success')
+                    return redirect(url_for('tenant_dashboard'))
+                    break
+    
+    return render_template('tenant_change_password.html', user=project)
 
 @app.route('/tenant/dashboard')
 def tenant_dashboard():
@@ -443,6 +498,42 @@ def add_progress_note(tenant_id):
     
     return redirect(url_for('admin_tenant_detail', tenant_id=tenant_id))
 
+@app.route('/admin/reset_tenant_password/<int:tenant_id>', methods=['POST'])
+def reset_tenant_password(tenant_id):
+    """Reset tenant password and generate new temporary password"""
+    if session.get('user_type') != 'contractor':
+        return redirect(url_for('admin_login'))
+    
+    project = get_project_by_tenant_id(tenant_id)
+    if not project or project['contractor_id'] != session.get('contractor_id'):
+        flash('אין לך הרשאה לבצע פעולה זו', 'error')
+        return redirect(url_for('admin_dashboard'))
+    
+    # Generate new temporary password
+    temp_password = generate_temp_password()
+    password_hash = generate_password_hash(temp_password)
+    
+    data = load_data()
+    for i, p in enumerate(data['projects']):
+        if p['tenant_id'] == tenant_id:
+            data['projects'][i]['password_hash'] = password_hash
+            data['projects'][i]['must_change_password'] = True
+            save_data(data)
+            
+            success_message = f'<strong>סיסמא אופסה בהצלחה!</strong><br><br>'
+            success_message += f'<div class="border rounded p-3 bg-light">'
+            success_message += f'<strong>פרטי התחברות חדשים:</strong><br>'
+            success_message += f'<i class="fas fa-id-card me-1"></i> מספר לקוח: <strong>{tenant_id}</strong><br>'
+            success_message += f'<i class="fas fa-envelope me-1"></i> מייל: <strong>{project.get("email", "")}</strong><br>'
+            success_message += f'<i class="fas fa-key me-1"></i> סיסמא זמנית חדשה: <strong>{temp_password}</strong><br>'
+            success_message += f'</div><br>'
+            success_message += f'<small class="text-muted">שלח ללקוח את הסיסמא הזמנית החדשה</small>'
+            
+            flash(success_message, 'success')
+            break
+    
+    return redirect(url_for('admin_tenant_detail', tenant_id=tenant_id))
+
 @app.route('/admin/add_project', methods=['GET', 'POST'])
 def add_project():
     """Add new project for contractor"""
@@ -470,6 +561,11 @@ def add_project():
                 return render_template('admin_add_project.html', contractor=contractor)
             
             tenant_id = get_next_tenant_id()
+            
+            # Generate temporary password for tenant
+            temp_password = generate_temp_password()
+            password_hash = generate_password_hash(temp_password)
+            
             new_project = {
                 'id': len(data['projects']) + 1,
                 'contractor_id': contractor_id,
@@ -482,7 +578,9 @@ def add_project():
                 'status': 'תחילת פרויקט',
                 'estimated_completion': estimated_completion,
                 'contractor_contact': f"{contractor.get('company_name', 'קבלן')} - {contractor.get('phone', '')}",
-                'messages': []
+                'messages': [],
+                'password_hash': password_hash,
+                'must_change_password': True
             }
             
             data['projects'].append(new_project)
@@ -490,12 +588,17 @@ def add_project():
             
             # Create access link for client
             base_url = request.url_root
-            client_link = f"{base_url}?tenant_id={tenant_id}"
+            client_link = f"{base_url}tenant/login?tenant_id={tenant_id}"
             
-            success_message = f'פרויקט חדש נוסף בהצלחה!<br>'
-            success_message += f'מספר דייר: {tenant_id}<br>'
-            success_message += f'קישור ללקוח: <a href="{client_link}" target="_blank" class="btn btn-sm btn-primary">לחץ כאן לפתיחה</a><br>'
-            success_message += f'<small class="text-muted">שלח את הקישור הזה ללקוח: {client_link}</small>'
+            success_message = f'<strong>פרויקט חדש נוסף בהצלחה!</strong><br><br>'
+            success_message += f'<div class="border rounded p-3 bg-light">'
+            success_message += f'<strong>פרטי התחברות ללקוח:</strong><br>'
+            success_message += f'<i class="fas fa-id-card me-1"></i> מספר לקוח: <strong>{tenant_id}</strong><br>'
+            success_message += f'<i class="fas fa-envelope me-1"></i> מייל: <strong>{client_email}</strong><br>'
+            success_message += f'<i class="fas fa-key me-1"></i> סיסמא זמנית: <strong>{temp_password}</strong><br>'
+            success_message += f'</div><br>'
+            success_message += f'<a href="{client_link}" target="_blank" class="btn btn-sm btn-primary"><i class="fas fa-link me-1"></i>קישור לכניסה</a> '
+            success_message += f'<small class="text-muted d-block mt-2">שלח ללקוח את פרטי ההתחברות (מספר לקוח, מייל וסיסמא)</small>'
             
             flash(success_message, 'success')
             return redirect(url_for('admin_dashboard'))
