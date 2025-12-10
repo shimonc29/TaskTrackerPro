@@ -48,6 +48,14 @@
 <div class="row mb-4">
     <div class="col-12">
         <div class="d-flex gap-2 flex-wrap">
+            <a href="{{ url_for('bulk_import') }}" class="btn btn-success">
+                <i class="fas fa-file-import me-2"></i>
+                ייבוא לקוחות מ-Excel
+            </a>
+            <a href="{{ url_for('bulk_update') }}" class="btn btn-primary">
+                <i class="fas fa-sync-alt me-2"></i>
+                עדכון גורף
+            </a>
             <a href="{{ url_for('admin_phases') }}" class="btn btn-outline-primary">
                 <i class="fas fa-tasks me-2"></i>
                 ניהול שלבי בנייה

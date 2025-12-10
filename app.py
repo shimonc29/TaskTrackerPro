@@ -1,11 +1,16 @@
 import os
 import json
 import uuid
+import io
+import csv
 from datetime import datetime
 from flask import Flask, render_template, request, redirect, url_for, session, flash, send_file
 from werkzeug.utils import secure_filename
 from werkzeug.security import check_password_hash
 import logging
+from sendgrid import SendGridAPIClient
+from sendgrid.helpers.mail import Mail
+import openpyxl
 
 # Configure logging
 logging.basicConfig(level=logging.DEBUG)
@@ -498,6 +503,270 @@ def add_project():
             flash('אנא מלא את כל השדות הנדרשים', 'error')
     
     return render_template('admin_add_project.html', contractor=contractor)
+
+@app.route('/admin/bulk_import', methods=['GET', 'POST'])
+def bulk_import():
+    """Bulk import projects from Excel/CSV file"""
+    if session.get('user_type') != 'contractor':
+        return redirect(url_for('admin_login'))
+    
+    contractor_id = session.get('contractor_id')
+    contractor = get_contractor_by_id(contractor_id)
+    
+    if request.method == 'POST':
+        if 'file' not in request.files:
+            flash('לא נבחר קובץ', 'error')
+            return redirect(request.url)
+        
+        file = request.files['file']
+        if file.filename == '':
+            flash('לא נבחר קובץ', 'error')
+            return redirect(request.url)
+        
+        if file and file.filename.endswith(('.xlsx', '.xls', '.csv')):
+            try:
+                data = load_data()
+                imported_count = 0
+                errors = []
+                
+                # Get current project count
+                current_projects = len(get_contractor_projects(contractor_id))
+                max_projects = contractor.get('max_projects', 100)
+                
+                rows = []
+                if file.filename.endswith('.csv'):
+                    # Handle CSV file
+                    stream = io.StringIO(file.stream.read().decode('utf-8-sig'))
+                    reader = csv.reader(stream)
+                    next(reader, None)  # Skip header row
+                    for row in reader:
+                        rows.append(row)
+                else:
+                    # Handle Excel file
+                    workbook = openpyxl.load_workbook(file)
+                    sheet = workbook.active
+                    for row in sheet.iter_rows(min_row=2, values_only=True):
+                        rows.append(row)
+                
+                for row_num, row in enumerate(rows, start=2):
+                    if current_projects + imported_count >= max_projects:
+                        errors.append(f'הגעת למגבלת הפרויקטים ({max_projects})')
+                        break
+                    
+                    if not row or (len(row) > 0 and row[0] is None) or (len(row) > 0 and row[0] == ''):
+                        continue
+                    
+                    try:
+                        # Expected columns: project_name, client_name, email, phone, address, completion_date
+                        project_name = str(row[0]) if len(row) > 0 and row[0] else ''
+                        client_name = str(row[1]) if len(row) > 1 and row[1] else ''
+                        client_email = str(row[2]) if len(row) > 2 and row[2] else ''
+                        client_phone = str(row[3]) if len(row) > 3 and row[3] else ''
+                        project_address = str(row[4]) if len(row) > 4 and row[4] else ''
+                        estimated_completion = str(row[5]) if len(row) > 5 and row[5] else ''
+                        
+                        if not project_name or not client_name:
+                            errors.append(f'שורה {row_num}: חסרים שדות חובה')
+                            continue
+                        
+                        tenant_id = get_next_tenant_id()
+                        new_project = {
+                            'id': len(data['projects']) + 1,
+                            'contractor_id': contractor_id,
+                            'tenant_id': tenant_id,
+                            'name': client_name,
+                            'email': client_email,
+                            'phone': client_phone,
+                            'project_address': project_address,
+                            'project_name': project_name,
+                            'status': 'תחילת פרויקט',
+                            'estimated_completion': estimated_completion,
+                            'contractor_contact': f"{contractor.get('company_name', 'קבלן')} - {contractor.get('phone', '')}",
+                            'messages': []
+                        }
+                        
+                        data['projects'].append(new_project)
+                        imported_count += 1
+                        
+                    except Exception as e:
+                        errors.append(f'שורה {row_num}: שגיאה בעיבוד - {str(e)}')
+                
+                save_data(data)
+                
+                if imported_count > 0:
+                    flash(f'יובאו {imported_count} פרויקטים בהצלחה!', 'success')
+                if errors:
+                    flash(f'שגיאות: {"; ".join(errors[:5])}', 'warning')
+                    
+                return redirect(url_for('admin_dashboard'))
+                
+            except Exception as e:
+                flash(f'שגיאה בקריאת הקובץ: {str(e)}', 'error')
+        else:
+            flash('נא להעלות קובץ Excel או CSV', 'error')
+    
+    return render_template('admin_bulk_import.html', contractor=contractor)
+
+@app.route('/admin/bulk_update', methods=['GET', 'POST'])
+def bulk_update():
+    """Bulk update projects status"""
+    if session.get('user_type') != 'contractor':
+        return redirect(url_for('admin_login'))
+    
+    contractor_id = session.get('contractor_id')
+    projects = get_contractor_projects(contractor_id)
+    phases = get_construction_phases(contractor_id)
+    
+    if request.method == 'POST':
+        action = request.form.get('action')
+        selected_projects = request.form.getlist('selected_projects')
+        
+        if not selected_projects:
+            flash('לא נבחרו פרויקטים', 'error')
+            return redirect(request.url)
+        
+        data = load_data()
+        updated_count = 0
+        
+        if action == 'update_status':
+            new_status = request.form.get('new_status')
+            if new_status:
+                for i, project in enumerate(data['projects']):
+                    if (str(project['tenant_id']) in selected_projects and 
+                        project['contractor_id'] == contractor_id):
+                        data['projects'][i]['status'] = new_status
+                        updated_count += 1
+        
+        elif action == 'update_completion_date':
+            new_date = request.form.get('new_date')
+            if new_date:
+                for i, project in enumerate(data['projects']):
+                    if (str(project['tenant_id']) in selected_projects and 
+                        project['contractor_id'] == contractor_id):
+                        data['projects'][i]['estimated_completion'] = new_date
+                        updated_count += 1
+        
+        save_data(data)
+        flash(f'עודכנו {updated_count} פרויקטים בהצלחה!', 'success')
+        return redirect(url_for('admin_dashboard'))
+    
+    return render_template('admin_bulk_update.html', projects=projects, phases=phases)
+
+@app.route('/admin/send_email/<int:tenant_id>', methods=['GET', 'POST'])
+def send_email(tenant_id):
+    """Send email to client"""
+    if session.get('user_type') != 'contractor':
+        return redirect(url_for('admin_login'))
+    
+    project = get_project_by_tenant_id(tenant_id)
+    if not project:
+        flash('פרויקט לא נמצא', 'error')
+        return redirect(url_for('admin_dashboard'))
+    
+    if project['contractor_id'] != session.get('contractor_id'):
+        flash('אין לך הרשאה לפרויקט זה', 'error')
+        return redirect(url_for('admin_dashboard'))
+    
+    contractor = get_contractor_by_id(session.get('contractor_id'))
+    
+    if request.method == 'POST':
+        subject = request.form.get('subject')
+        message_body = request.form.get('message')
+        
+        if not project.get('email'):
+            flash('ללקוח זה לא הוגדר כתובת אימייל', 'error')
+            return redirect(request.url)
+        
+        if not subject or not message_body:
+            flash('נא למלא נושא ותוכן ההודעה', 'error')
+            return redirect(request.url)
+        
+        sendgrid_api_key = os.environ.get('SENDGRID_API_KEY')
+        if not sendgrid_api_key:
+            flash('שירות המייל לא מוגדר. נא לפנות למנהל המערכת.', 'error')
+            return redirect(request.url)
+        
+        try:
+            # Build email content
+            html_content = f'''
+            <div dir="rtl" style="font-family: Arial, sans-serif;">
+                <h2>{subject}</h2>
+                <p>{message_body.replace(chr(10), '<br>')}</p>
+                <hr>
+                <p>בברכה,<br>{contractor.get('company_name', 'הקבלן שלך')}</p>
+                <p style="color: #666; font-size: 12px;">
+                    מייל זה נשלח ממערכת ניהול הפרויקטים
+                </p>
+            </div>
+            '''
+            
+            message = Mail(
+                from_email=os.environ.get('SENDGRID_FROM_EMAIL', 'noreply@example.com'),
+                to_emails=project['email'],
+                subject=subject,
+                html_content=html_content
+            )
+            
+            sg = SendGridAPIClient(sendgrid_api_key)
+            response = sg.send(message)
+            
+            # Save email to project history
+            data = load_data()
+            for i, p in enumerate(data['projects']):
+                if p['tenant_id'] == tenant_id:
+                    if 'emails_sent' not in data['projects'][i]:
+                        data['projects'][i]['emails_sent'] = []
+                    data['projects'][i]['emails_sent'].append({
+                        'date': datetime.now().strftime("%Y-%m-%d %H:%M"),
+                        'subject': subject,
+                        'message': message_body,
+                        'status': 'sent'
+                    })
+                    save_data(data)
+                    break
+            
+            flash(f'המייל נשלח בהצלחה ל-{project["email"]}', 'success')
+            return redirect(url_for('admin_tenant_detail', tenant_id=tenant_id))
+            
+        except Exception as e:
+            logging.error(f'Error sending email: {str(e)}')
+            flash(f'שגיאה בשליחת המייל: {str(e)}', 'error')
+    
+    return render_template('admin_send_email.html', project=project, contractor=contractor)
+
+@app.route('/admin/download_template')
+def download_template():
+    """Download Excel template for bulk import"""
+    if session.get('user_type') != 'contractor':
+        return redirect(url_for('admin_login'))
+    
+    # Create Excel template
+    workbook = openpyxl.Workbook()
+    sheet = workbook.active
+    sheet.title = 'פרויקטים'
+    
+    # Add headers
+    headers = ['שם פרויקט', 'שם לקוח', 'אימייל', 'טלפון', 'כתובת', 'תאריך מסירה משוער']
+    for col, header in enumerate(headers, 1):
+        sheet.cell(row=1, column=col, value=header)
+        sheet.column_dimensions[openpyxl.utils.get_column_letter(col)].width = 20
+    
+    # Add example row
+    example = ['פרויקט לדוגמה', 'ישראל ישראלי', 'example@email.com', '050-1234567', 'רחוב הדוגמה 1, תל אביב', '2025-12-31']
+    for col, value in enumerate(example, 1):
+        sheet.cell(row=2, column=col, value=value)
+    
+    # Save to bytes
+    output = io.BytesIO()
+    workbook.save(output)
+    output.seek(0)
+    
+    return send_file(
+        output,
+        mimetype='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        as_attachment=True,
+        download_name='template_projects.xlsx'
+    )
 
 @app.route('/upload_document/<int:tenant_id>', methods=['GET', 'POST'])
 def upload_document(tenant_id):

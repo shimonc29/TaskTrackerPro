@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+
+{% block title %}עדכון גורף - Real Estate Management{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="row align-items-center">
+        <div class="col-md-8">
+            <h1><i class="fas fa-sync-alt me-3"></i>עדכון גורף לפרויקטים</h1>
+            <p>עדכן סטטוס או תאריך מסירה למספר פרויקטים בבת אחת</p>
+        </div>
+        <div class="col-md-4 text-md-end">
+            <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline-primary">
+                <i class="fas fa-arrow-right me-1"></i>
+                חזור לדשבורד
+            </a>
+        </div>
+    </div>
+</div>
+
+<form method="POST">
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card mb-4">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="fas fa-list me-2"></i>
+                        בחר פרויקטים
+                    </h5>
+                    <div>
+                        <button type="button" class="btn btn-sm btn-outline-primary" onclick="selectAll()">בחר הכל</button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" onclick="deselectAll()">בטל בחירה</button>
+                    </div>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead>
+                                <tr>
+                                    <th style="width: 50px;">
+                                        <input type="checkbox" id="selectAllCheckbox" onchange="toggleAll(this)">
+                                    </th>
+                                    <th>מספר</th>
+                                    <th>שם פרויקט</th>
+                                    <th>לקוח</th>
+                                    <th>שלב נוכחי</th>
+                                    <th>תאריך מסירה</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for project in projects %}
+                                <tr>
+                                    <td>
+                                        <input type="checkbox" name="selected_projects" 
+                                               value="{{ project.tenant_id }}" class="project-checkbox">
+                                    </td>
+                                    <td>{{ project.tenant_id }}</td>
+                                    <td>{{ project.project_name or project.name }}</td>
+                                    <td>{{ project.name }}</td>
+                                    <td>
+                                        <span class="badge bg-primary">{{ project.status }}</span>
+                                    </td>
+                                    <td>{{ project.estimated_completion or '-' }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-edit me-2"></i>
+                        פעולת עדכון
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">בחר סוג עדכון:</label>
+                        
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="radio" name="action" 
+                                   id="action_status" value="update_status" checked
+                                   onchange="toggleUpdateFields()">
+                            <label class="form-check-label" for="action_status">
+                                <i class="fas fa-tasks me-1"></i> עדכון שלב בנייה
+                            </label>
+                        </div>
+                        
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="action" 
+                                   id="action_date" value="update_completion_date"
+                                   onchange="toggleUpdateFields()">
+                            <label class="form-check-label" for="action_date">
+                                <i class="fas fa-calendar me-1"></i> עדכון תאריך מסירה
+                            </label>
+                        </div>
+                    </div>
+
+                    <div id="status_field" class="mb-4">
+                        <label for="new_status" class="form-label">שלב בנייה חדש:</label>
+                        <select class="form-select" name="new_status" id="new_status">
+                            {% for phase in phases %}
+                            <option value="{{ phase }}">{{ phase }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div id="date_field" class="mb-4" style="display: none;">
+                        <label for="new_date" class="form-label">תאריך מסירה חדש:</label>
+                        <input type="date" class="form-control" name="new_date" id="new_date">
+                    </div>
+
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="fas fa-save me-2"></i>
+                            עדכן פרויקטים נבחרים
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-body text-center">
+                    <p class="mb-2"><strong id="selectedCount">0</strong> פרויקטים נבחרו</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+
+<script>
+function toggleUpdateFields() {
+    const isStatus = document.getElementById('action_status').checked;
+    document.getElementById('status_field').style.display = isStatus ? 'block' : 'none';
+    document.getElementById('date_field').style.display = isStatus ? 'none' : 'block';
+}
+
+function selectAll() {
+    document.querySelectorAll('.project-checkbox').forEach(cb => cb.checked = true);
+    updateCount();
+}
+
+function deselectAll() {
+    document.querySelectorAll('.project-checkbox').forEach(cb => cb.checked = false);
+    updateCount();
+}
+
+function toggleAll(source) {
+    document.querySelectorAll('.project-checkbox').forEach(cb => cb.checked = source.checked);
+    updateCount();
+}
+
+function updateCount() {
+    const count = document.querySelectorAll('.project-checkbox:checked').length;
+    document.getElementById('selectedCount').textContent = count;
+}
+
+document.querySelectorAll('.project-checkbox').forEach(cb => {
+    cb.addEventListener('change', updateCount);
+});
+</script>
+{% endblock %}

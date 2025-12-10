@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+
+{% block title %}ייבוא לקוחות - Real Estate Management{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="row align-items-center">
+        <div class="col-md-8">
+            <h1><i class="fas fa-file-import me-3"></i>ייבוא לקוחות מקובץ Excel</h1>
+            <p>העלה קובץ Excel עם רשימת לקוחות להוספה מהירה</p>
+        </div>
+        <div class="col-md-4 text-md-end">
+            <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline-primary">
+                <i class="fas fa-arrow-right me-1"></i>
+                חזור לדשבורד
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-download me-2"></i>
+                    הורד תבנית Excel
+                </h5>
+            </div>
+            <div class="card-body">
+                <p>הורד את תבנית ה-Excel, מלא את פרטי הלקוחות והעלה את הקובץ.</p>
+                <a href="{{ url_for('download_template') }}" class="btn btn-primary">
+                    <i class="fas fa-file-excel me-2"></i>
+                    הורד תבנית Excel
+                </a>
+            </div>
+        </div>
+
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-info-circle me-2"></i>
+                    הוראות מילוי
+                </h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-bordered">
+                    <thead>
+                        <tr>
+                            <th>עמודה</th>
+                            <th>תיאור</th>
+                            <th>חובה</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>A - שם פרויקט</td>
+                            <td>שם הפרויקט או הנכס</td>
+                            <td><span class="badge bg-danger">כן</span></td>
+                        </tr>
+                        <tr>
+                            <td>B - שם לקוח</td>
+                            <td>שם מלא של הלקוח</td>
+                            <td><span class="badge bg-danger">כן</span></td>
+                        </tr>
+                        <tr>
+                            <td>C - אימייל</td>
+                            <td>כתובת אימייל של הלקוח</td>
+                            <td><span class="badge bg-secondary">לא</span></td>
+                        </tr>
+                        <tr>
+                            <td>D - טלפון</td>
+                            <td>מספר טלפון</td>
+                            <td><span class="badge bg-secondary">לא</span></td>
+                        </tr>
+                        <tr>
+                            <td>E - כתובת</td>
+                            <td>כתובת הפרויקט</td>
+                            <td><span class="badge bg-secondary">לא</span></td>
+                        </tr>
+                        <tr>
+                            <td>F - תאריך מסירה</td>
+                            <td>תאריך מסירה משוער (YYYY-MM-DD)</td>
+                            <td><span class="badge bg-secondary">לא</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0">
+                    <i class="fas fa-upload me-2"></i>
+                    העלאת קובץ
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" enctype="multipart/form-data">
+                    <div class="mb-4">
+                        <label for="file" class="form-label">
+                            <i class="fas fa-file-excel me-1"></i> בחר קובץ Excel או CSV
+                        </label>
+                        <input type="file" class="form-control" id="file" name="file" 
+                               accept=".xlsx,.xls,.csv" required>
+                        <div class="form-text">קבצים נתמכים: xlsx, xls, csv</div>
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-success btn-lg">
+                            <i class="fas fa-file-import me-2"></i>
+                            ייבא לקוחות
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

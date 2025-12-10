@@ -48,6 +48,10 @@
 <div class="row mb-4">
     <div class="col-12">
         <div class="d-flex gap-2 flex-wrap">
+            <a href="{{ url_for('send_email', tenant_id=user.tenant_id) }}" class="btn btn-info btn-lg">
+                <i class="fas fa-envelope me-2"></i>
+                שלח מייל ללקוח
+            </a>
             <a href="{{ url_for('admin_project_photos', tenant_id=user.tenant_id) }}" class="btn btn-warning btn-lg">
                 <i class="fas fa-camera me-2"></i>
                 תמונות התקדמות

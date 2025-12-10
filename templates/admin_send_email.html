@@ -1,0 +1,198 @@
+{% extends "base.html" %}
+
+{% block title %}שליחת מייל - Real Estate Management{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="row align-items-center">
+        <div class="col-md-8">
+            <h1><i class="fas fa-envelope me-3"></i>שליחת מייל ללקוח</h1>
+            <p>שלח הודעה ל-{{ project.name }}</p>
+        </div>
+        <div class="col-md-4 text-md-end">
+            <a href="{{ url_for('admin_tenant_detail', tenant_id=project.tenant_id) }}" class="btn btn-outline-primary">
+                <i class="fas fa-arrow-right me-1"></i>
+                חזור לפרויקט
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-user me-2"></i>
+                    פרטי הנמען
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong>שם:</strong> {{ project.name }}</p>
+                        <p><strong>פרויקט:</strong> {{ project.project_name or project.project_address }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>אימייל:</strong> 
+                            {% if project.email %}
+                                <span class="text-success">{{ project.email }}</span>
+                            {% else %}
+                                <span class="text-danger">לא הוגדר</span>
+                            {% endif %}
+                        </p>
+                        <p><strong>טלפון:</strong> {{ project.phone or 'לא הוגדר' }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {% if project.email %}
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">
+                    <i class="fas fa-paper-plane me-2"></i>
+                    חיבור הודעה
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="mb-3">
+                        <label for="subject" class="form-label">
+                            <i class="fas fa-heading me-1"></i> נושא ההודעה *
+                        </label>
+                        <input type="text" class="form-control" id="subject" name="subject" required
+                               placeholder="לדוגמה: עדכון לגבי הפרויקט שלך">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">תבניות מהירות:</label>
+                        <div class="d-flex gap-2 flex-wrap">
+                            <button type="button" class="btn btn-sm btn-outline-secondary" 
+                                    onclick="useTemplate('status_update')">
+                                עדכון סטטוס
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary" 
+                                    onclick="useTemplate('meeting')">
+                                תיאום פגישה
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary" 
+                                    onclick="useTemplate('document')">
+                                בקשת מסמכים
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary" 
+                                    onclick="useTemplate('delay')">
+                                הודעה על עיכוב
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="message" class="form-label">
+                            <i class="fas fa-comment me-1"></i> תוכן ההודעה *
+                        </label>
+                        <textarea class="form-control" id="message" name="message" rows="8" required
+                                  placeholder="הקלד את תוכן ההודעה כאן..."></textarea>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="fas fa-paper-plane me-2"></i>
+                            שלח מייל
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        {% else %}
+        <div class="alert alert-warning">
+            <i class="fas fa-exclamation-triangle me-2"></i>
+            <strong>לא ניתן לשלוח מייל</strong><br>
+            ללקוח זה לא הוגדרה כתובת אימייל. עדכן את פרטי הלקוח כדי להוסיף אימייל.
+        </div>
+        {% endif %}
+
+        {% if project.emails_sent %}
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-history me-2"></i>
+                    היסטוריית מיילים
+                </h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="list-group list-group-flush">
+                    {% for email in project.emails_sent|reverse %}
+                    <div class="list-group-item">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <strong>{{ email.subject }}</strong>
+                                <p class="mb-0 text-muted small">{{ email.message[:100] }}{% if email.message|length > 100 %}...{% endif %}</p>
+                            </div>
+                            <small class="text-muted">{{ email.date }}</small>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+const templates = {
+    status_update: {
+        subject: 'עדכון על התקדמות הפרויקט',
+        message: `שלום {{ project.name }},
+
+אנו שמחים לעדכן אותך כי הפרויקט שלך נמצא כעת בשלב: {{ project.status }}.
+
+אנו ממשיכים לעבוד בקצב מלא ונעדכן אותך על כל התקדמות משמעותית.
+
+לכל שאלה או בירור, אנא צור איתנו קשר.`
+    },
+    meeting: {
+        subject: 'תיאום פגישה באתר הבנייה',
+        message: `שלום {{ project.name }},
+
+נשמח לתאם פגישה באתר הבנייה כדי להראות לך את ההתקדמות בפרויקט.
+
+אנא הודע לנו על מועד שנוח לך בימים הקרובים.
+
+בברכה`
+    },
+    document: {
+        subject: 'בקשה להעברת מסמכים',
+        message: `שלום {{ project.name }},
+
+לצורך המשך העבודה על הפרויקט, נזדקק למסמכים הבאים:
+
+1. [פרט מסמך]
+2. [פרט מסמך]
+
+אנא העבר את המסמכים בהקדם האפשרי.
+
+תודה`
+    },
+    delay: {
+        subject: 'עדכון לגבי לוח הזמנים',
+        message: `שלום {{ project.name }},
+
+אנו רוצים לעדכן אותך כי נוצר עיכוב קל בלוח הזמנים עקב [סיבה].
+
+אנו עושים את המירב כדי לצמצם את העיכוב ונעדכן אותך בהתקדמות.
+
+מתנצלים על אי הנוחות.`
+    }
+};
+
+function useTemplate(templateName) {
+    const template = templates[templateName];
+    if (template) {
+        document.getElementById('subject').value = template.subject;
+        document.getElementById('message').value = template.message;
+    }
+}
+</script>
+{% endblock %}
