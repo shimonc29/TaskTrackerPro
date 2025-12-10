@@ -244,6 +244,11 @@ def tenant_dashboard():
     if not project:
         return redirect(url_for('tenant_login'))
     
+    # Force password change if required
+    if project.get('must_change_password'):
+        flash('נדרש לשנות את הסיסמא בכניסה הראשונה', 'info')
+        return redirect(url_for('tenant_change_password'))
+    
     phases = get_construction_phases(project['contractor_id'])
     current_phase_index = phases.index(project['status']) if project['status'] in phases else 0
     
@@ -261,6 +266,10 @@ def tenant_contact():
     project = get_project_by_tenant_id(session['tenant_id'])
     if not project:
         return redirect(url_for('tenant_login'))
+    
+    # Force password change if required
+    if project.get('must_change_password'):
+        return redirect(url_for('tenant_change_password'))
     
     if request.method == 'POST':
         message_content = request.form.get('message')
@@ -1143,6 +1152,10 @@ def tenant_photos():
     project = get_project_by_tenant_id(session['tenant_id'])
     if not project:
         return redirect(url_for('tenant_login'))
+    
+    # Force password change if required
+    if project.get('must_change_password'):
+        return redirect(url_for('tenant_change_password'))
     
     data = load_data()
     photos = [p for p in data.get('project_photos', []) if p.get('tenant_id') == session['tenant_id']]

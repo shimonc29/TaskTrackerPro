@@ -110,6 +110,22 @@ Preferred communication style: Simple, everyday language.
 
 The system is designed as an MVP with focus on core functionality rather than scalability, making it suitable for small-scale construction project management.
 
+## Recent Changes (December 2025)
+
+### Secure Tenant Authentication Added
+- **Three-Factor Login**: Tenants now authenticate with email + password + tenant_id (previously only tenant_id)
+- **Password Hashing**: All tenant passwords stored with werkzeug security hashing
+- **Temporary Passwords**: Automatic secure temp password generation when contractor adds new project
+- **First Login Enforcement**: Tenants must change password on first login (must_change_password flag enforced on all tenant routes)
+- **Password Reset**: Contractors can reset tenant passwords from project detail page
+- **Login Template Updated**: New secure login form at /tenant/login with all 3 fields
+- **Change Password Page**: New template at /tenant/change-password for first-login password change
+
+### Bulk Operations Added
+- **Bulk Import**: Excel (.xlsx/.xls) and CSV file import for adding multiple clients
+- **Bulk Update**: Update status or completion dates for multiple selected projects at once
+- **Email Integration**: Send emails directly to clients using SendGrid
+
 ## Recent Changes (November 2025)
 
 ### Super Admin System Added
